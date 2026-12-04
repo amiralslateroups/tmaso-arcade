@@ -54,3 +54,7 @@ The intended hosting platform is Cloudflare Pages.
 ## Status
 
 Early development – project structure and first prototypes are being prepared.
+
+-----
+ - -
+  -
