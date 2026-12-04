@@ -109,3 +109,8 @@ footer {
     cursor: default;
     pointer-events: none;
 }
+.site-logo {
+    display: block;
+    width: min(100%, 300px);
+    height: auto;
+}
