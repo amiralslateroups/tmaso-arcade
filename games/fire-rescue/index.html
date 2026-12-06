@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TMASO Arcade — Fire Rescue prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#151a20;--panel:#202832;--line:#394653;--text:#edf2f5;--muted:#aab6c2;--accent:#43b9d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:980px;margin:auto;padding:16px;display:grid;gap:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{margin:4px 0;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}.boardWrap,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.boardWrap{min-width:0}canvas{display:block;width:100%;height:auto;max-height:76vh;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;touch-action:manipulation}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.stat{background:#151c23;border-radius:9px;padding:9px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:17px}.panel{display:grid;gap:12px}.sectionTitle{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.controls button,.actions button,.reset{border:1px solid #465563;background:#2b3742;color:var(--text);border-radius:10px;padding:11px 8px;font:600 13px system-ui;min-height:48px;cursor:pointer}.controls button:active,.actions button:active{transform:scale(.98);background:#3a4b59}.controls button:disabled,.actions button:disabled{opacity:.35;cursor:not-allowed}.controls button.selected{border:2px solid #ffd166;background:#51452b;color:#fff1c4}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.actions .wide{grid-column:1/-1}.turnNote{padding:9px 10px;border-radius:9px;background:#17242b;border:1px solid #31515c;color:#b9eaf2;font-size:12px;min-height:40px}.log{font-size:12px;color:var(--muted);max-height:110px;overflow:auto;line-height:1.5}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:11px;color:var(--muted);margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.footer{font-size:11px;color:#85929e;line-height:1.4}.primary{background:#145568!important;border-color:#31869b!important}.danger{background:#612f2b!important;border-color:#a34b42!important}.status{font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;background:#253d32;color:#a8e3b8}.status.bad{background:#56352a;color:#ffc18d}
+@media(max-width:720px){main{padding:10px}.layout{grid-template-columns:1fr}.panel{grid-template-columns:1fr 1fr}.panel>.sectionTitle,.panel .turnNote,.panel .log,.panel .footer{grid-column:1/-1}.controls{grid-column:1/-1}.actions{grid-column:1/-1}.boardWrap{padding:8px}canvas{max-height:none}}
+</style></head>
+<body><main>
+<div class="top"><div><h1>🚒 Fire Rescue — prototype</h1><p>Puzzle tactique au tour par tour · carte 16 × 16</p></div><span id="gameStatus" class="status">En cours</span></div>
+<div class="layout"><section class="boardWrap"><canvas id="board" width="640" height="640" aria-label="Carte de jeu 16 par 16"></canvas><div class="legend"><span><i class="dot" style="background:#d94b3d"></i>Avant</span><span><i class="dot" style="background:#f29a38"></i>Arrière</span><span><i class="dot" style="background:#ffce45"></i>Incendie</span><span><i class="dot" style="background:#a97855"></i>Bâtiment</span><span><i class="dot" style="background:#43b9d0"></i>Bouche d'incendie</span></div><div class="stats"><div class="stat"><small>Tour</small><strong id="turn">0</strong></div><div class="stat"><small>Vitesse</small><strong id="speed">0 case / tour</strong></div><div class="stat"><small>Réserve d'eau</small><strong id="water">3 / 3</strong></div><div class="stat"><small>Incendie</small><strong id="fireHealth">3 unités restantes</strong></div></div></section>
+<aside class="panel"><div class="sectionTitle">Commandes — une action par tour</div><div class="controls">
+<button data-action="left" id="leftBtn">↶ Tourner gauche</button><button data-action="right" id="rightBtn">Tourner droite ↷</button>
+<button data-action="accelerate">↑ Accélérer</button><button data-action="decelerate">↓ Ralentir</button>
+<button data-action="brake" class="danger">■ Freinage fort</button><button data-action="reverse">↙ Reculer</button>
+<button data-action="hose">💧 Lance : allumer / éteindre</button><button data-action="hoseLeft">⟲ Lance à gauche</button>
+<button data-action="hoseRight">⟳ Lance à droite</button><button data-action="refill">＋ Remplir</button>
+<button data-action="idle" class="wide">… Idle (passer un tour)</button>
+</div><div id="turnNote" class="turnNote">Choisis une action. La scène se mettra à jour à la fin du tour.</div><div class="sectionTitle">État et historique</div><div id="log" class="log">Départ : camion à l'arrêt, réservoir plein. Éteins l'incendie !</div><button class="reset wide" id="reset">↻ Recommencer le niveau</button><div class="footer">Prototype de mécanique : les déplacements et rotations sont une première approximation interactive à confronter à tes schémas. Les règles définitives seront ajustées avec tes validations.</div></aside></div>
+</main>
+<script>
+const N=16, canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),cell=40;
+const buildings=[[0,0,4,3],[6,0,3,2],[12,0,4,3],[0,12,3,4],[12,12,4,4],[6,5,2,2],[9,10,3,2]];
+const hydrant={x:3,y:6};
+let s;
+function fresh(){s={turn:0,speed:0,front:{x:3,y:9},rear:{x:2,y:9},heading:0,turnDir:0,turnProgress:0,turnNeeded:0,water:3,capacity:3,hose:false,hoseDir:0,fire:{x:11,y:5,health:3,deadline:30},damaged:false,over:false,won:false,log:[]};addLog('Départ : camion à l’arrêt, réservoir plein.');render()}
+function addLog(t){s.log.unshift('T'+s.turn+' — '+t);s.log=s.log.slice(0,8)}
+function norm(a){return (a%360+360)%360}function vec(a){let r=a*Math.PI/180;return{x:Math.cos(r),y:Math.sin(r)}}
+function cellAt(p){return{x:Math.round(p.x),y:Math.round(p.y)}}
+function alignTruck(){const m={x:(s.front.x+s.rear.x)/2,y:(s.front.y+s.rear.y)/2},d=vec(s.heading);s.front={x:m.x+d.x*.5,y:m.y+d.y*.5};s.rear={x:m.x-d.x*.5,y:m.y-d.y*.5};}
+function inBounds(p){return p.x>=0&&p.y>=0&&p.x<N&&p.y<N}
+function buildingAt(p){let c=cellAt(p);return buildings.some(([x,y,w,h])=>c.x>=x&&c.x<x+w&&c.y>=y&&c.y<y+h)}
+function occupied(p){let c=cellAt(p);return !inBounds(c)||buildingAt(c)}
+function act(a){if(s.over)return;let msg='';let old={front:{...s.front},rear:{...s.rear},heading:s.heading,speed:s.speed};let movement=false;let travelDistance=0;
+ if(a==='accelerate'){if(s.speed<2){s.speed++;travelDistance=Math.max(old.speed,s.speed);}else msg='Vitesse déjà maximale.'}
+ else if(a==='decelerate'){if(s.speed>0){s.speed--;travelDistance=Math.max(old.speed,s.speed);}else msg='Le camion est déjà à l’arrêt.'}
+ else if(a==='brake'){if(s.speed===2){travelDistance=2;s.speed=0;let d=vec(s.heading);s.front.x+=d.x*2;s.front.y+=d.y*2;s.rear.x+=d.x*2;s.rear.y+=d.y*2;movement=true;}else msg='Le freinage fort nécessite la vitesse 2.'}
+ else if(a==='reverse'){if(s.speed!==0)msg='Il faut être à l’arrêt pour reculer.';else{travelDistance=1;let d=vec(s.heading);s.front.x-=d.x;s.front.y-=d.y;s.rear.x-=d.x;s.rear.y-=d.y;movement=true;}}
+ else if(a==='left'||a==='right'){if(s.speed===0){msg='À vitesse 0, le camion ne tourne pas.';}else{const dir=a==='left'?-1:1;const reversing=s.turnProgress>0&&dir!==s.turnDir;s.heading=norm(s.heading+dir*45);const f=vec(old.heading),lat=vec(old.heading+dir*90);s.rear.x+=f.x*s.speed;s.rear.y+=f.y*s.speed;s.front.x+=f.x*s.speed+lat.x;s.front.y+=f.y*s.speed+lat.y;movement=true;if(reversing){s.turnProgress=0;s.turnDir=0;s.turnNeeded=0;alignTruck();}else{s.turnDir=dir;s.turnNeeded=s.speed===1?2:3;s.turnProgress=1;}}}
+ else if(a==='hose'){if(s.hose){s.hose=false;msg='Lance éteinte.'}else if(s.water>0){s.hose=true;msg='Lance allumée.'}else msg='Réservoir vide.'}
+ else if(a==='hoseLeft')s.hoseDir=norm(s.hoseDir-90);
+ else if(a==='hoseRight')s.hoseDir=norm(s.hoseDir+90);
+ else if(a==='refill'){let c=cellAt(s.front);let h=cellAt(hydrant);if(s.speed===0&&Math.abs(c.x-h.x)+Math.abs(c.y-h.y)<=1){s.water=s.capacity;msg='Réservoir rempli.'}else msg='Arrête-toi devant la bouche d’incendie pour remplir.'}
+ // Pending rotation continues on idle or any non-steering action. A new steering action can reverse it.
+ if(s.turnProgress>0 && !['left','right'].includes(a)){
+   s.turnProgress++;
+   if(s.turnProgress>=s.turnNeeded){s.heading=norm(s.heading+s.turnDir*45);s.turnProgress=0;s.turnDir=0;s.turnNeeded=0;alignTruck();}
+ }
+ // Idle straight motion and normal movement. Steering action already applied its movement.
+ if(a==='idle'&&s.speed>0){const d=vec(s.heading);s.front.x+=d.x*s.speed;s.front.y+=d.y*s.speed;s.rear.x+=d.x*s.speed;s.rear.y+=d.y*s.speed;movement=true;}
+ if(a==='accelerate'||a==='decelerate'){if(travelDistance>0){const d=vec(s.heading);s.front.x+=d.x*travelDistance;s.front.y+=d.y*travelDistance;s.rear.x+=d.x*travelDistance;s.rear.y+=d.y*travelDistance;movement=true;}}
+ 
+ // A failed move at speed 1 into a building is recoverable; at speed 2 it ends the level.
+ if(movement&&(occupied(s.front)||occupied(s.rear))){const hitSpeed=(a==='brake'?2:Math.max(old.speed,s.speed));s.front=old.front;s.rear=old.rear;s.heading=old.heading;s.speed=0;if(hitSpeed>=2){s.over=true;msg='Collision à vitesse 2 : échec.';}else{s.damaged=true;msg='Collision à vitesse 1 : camion abîmé, vitesse 0.';}}
+ s.turn++;
+ if(s.hose&&s.water>0){let hoseAngle=norm(s.heading+s.hoseDir);let d=vec(hoseAngle);let hit=false;for(let i=1;i<=3;i++){let p={x:s.front.x+d.x*i,y:s.front.y+d.y*i};if(Math.round(p.x)===s.fire.x&&Math.round(p.y)===s.fire.y){hit=true;break;}if(buildingAt(p))break;}if(hit){s.fire.health--;msg+=(msg?' ':'')+'Le jet atteint l’incendie !';}s.water--;if(s.water===0)s.hose=false;}
+ s.fire.deadline--;if(s.fire.health<=0){s.over=true;s.won=true;msg='Incendie éteint : niveau terminé !';}else if(s.fire.deadline<=0){s.over=true;msg='Délai dépassé : échec.';}
+ addLog(msg||label(a));render();}
+function label(a){return({left:'Virage à gauche',right:'Virage à droite',accelerate:'Accélération',decelerate:'Ralentissement',brake:'Freinage fort',reverse:'Marche arrière',hose:'Commande de lance',hoseLeft:'Rotation de lance à gauche',hoseRight:'Rotation de lance à droite',refill:'Remplissage',idle:'Temps mort (Idle)'})[a]}
+function draw(){ctx.clearRect(0,0,640,640);ctx.fillStyle='#667c68';ctx.fillRect(0,0,640,640);
+ // road cross and side streets
+ ctx.fillStyle='#343b46';ctx.fillRect(0,280,640,120);ctx.fillRect(240,0,120,640);ctx.fillRect(0,80,640,64);
+ // grid
+ ctx.strokeStyle='rgba(230,238,240,.12)';ctx.lineWidth=1;for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,640);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(640,i*cell);ctx.stroke();}
+ buildings.forEach(([x,y,w,h])=>{ctx.fillStyle='#a97855';ctx.fillRect(x*cell+2,y*cell+2,w*cell-4,h*cell-4);ctx.fillStyle='#c69a77';ctx.fillRect(x*cell+6,y*cell+6,w*cell-12,7);ctx.strokeStyle='#6b4935';ctx.strokeRect(x*cell+2,y*cell+2,w*cell-4,h*cell-4)});
+ // hydrant
+ ctx.fillStyle='#43b9d0';ctx.beginPath();ctx.arc((hydrant.x+.5)*cell,(hydrant.y+.5)*cell,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#12333b';ctx.fillRect((hydrant.x+.5)*cell-3,(hydrant.y+.5)*cell-8,6,16);
+ // fire
+ if(s.fire.health>0){let fx=(s.fire.x+.5)*cell,fy=(s.fire.y+.5)*cell;ctx.fillStyle='#ffce45';ctx.beginPath();ctx.moveTo(fx,fy-17);ctx.quadraticCurveTo(fx+19,fy+2,fx,fy+17);ctx.quadraticCurveTo(fx-17,fy+3,fx,fy-17);ctx.fill();ctx.fillStyle='#e65a32';ctx.beginPath();ctx.moveTo(fx,fy-10);ctx.quadraticCurveTo(fx+9,fy+5,fx,fy+10);ctx.quadraticCurveTo(fx-8,fy+3,fx,fy-10);ctx.fill();}
+ // hose beam
+ if(s.hose){let d=vec(norm(s.heading+s.hoseDir));ctx.strokeStyle='#43b9d0';ctx.lineWidth=5;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo((s.front.x+.5)*cell,(s.front.y+.5)*cell);ctx.lineTo((s.front.x+.5+d.x*3)*cell,(s.front.y+.5+d.y*3)*cell);ctx.stroke();ctx.setLineDash([])}
+ // vehicle cells: interpolate vector from rear to front
+ const mid={x:(s.front.x+s.rear.x)/2,y:(s.front.y+s.rear.y)/2};let angle=Math.atan2(s.front.y-s.rear.y,s.front.x-s.rear.x);let ux=Math.cos(angle)*.48,uy=Math.sin(angle)*.48;
+ square(mid.x+ux,mid.y+uy,'#d94b3d');square(mid.x-ux,mid.y-uy,'#f29a38');
+ // selected turn arrow indicator
+ if(s.turnProgress>0){ctx.fillStyle='#ffd166';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText(s.turnDir<0?'↶':'↷',(mid.x+.5)*cell,(mid.y-.45)*cell);}
+ }
+function square(x,y,color){ctx.save();ctx.translate((x+.5)*cell,(y+.5)*cell);ctx.rotate(Math.atan2(s.front.y-s.rear.y,s.front.x-s.rear.x));ctx.fillStyle=color;ctx.fillRect(-15,-15,30,30);ctx.strokeStyle=s.damaged?'#ff9b55':'#17212a';ctx.lineWidth=s.damaged?4:2;ctx.strokeRect(-15,-15,30,30);if(s.damaged){ctx.strokeStyle='#2a1714';ctx.beginPath();ctx.moveTo(-8,-8);ctx.lineTo(7,8);ctx.moveTo(7,-8);ctx.lineTo(-8,8);ctx.stroke()}ctx.restore()}
+function render(){draw();document.getElementById('turn').textContent=s.turn;document.getElementById('speed').textContent=s.speed+' case'+(s.speed>1?'s':'')+' / tour';document.getElementById('water').textContent=s.water+' / '+s.capacity;document.getElementById('fireHealth').textContent=Math.max(0,s.fire.health)+' unité'+(s.fire.health>1?'s':'')+' · '+s.fire.deadline+' tours';document.getElementById('log').innerHTML=s.log.map(x=>'• '+x).join('<br>');let note=s.turnProgress>0?`↶ Rotation en cours : ${s.turnDir<0?'gauche':'droite'} · étape ${s.turnProgress}/${s.turnNeeded} — la flèche reste affichée.`:'Choisis une action. Une seule action consomme un tour.';document.getElementById('turnNote').textContent=note;document.getElementById('gameStatus').textContent=s.won?'Victoire !':s.over?'Échec':s.damaged?'Camion abîmé':'En cours';document.getElementById('gameStatus').className='status'+(s.over||s.damaged?' bad':'');document.querySelectorAll('[data-action]').forEach(b=>b.disabled=s.over);document.getElementById('leftBtn').classList.toggle('selected',s.turnProgress>0&&s.turnDir<0);document.getElementById('rightBtn').classList.toggle('selected',s.turnProgress>0&&s.turnDir>0);}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action)));document.getElementById('reset').addEventListener('click',fresh);fresh();
+</script></body></html>
