@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TMASO Arcade — Fire Rescue prototype 0.2</title>
+<title>TMASO Arcade — Fire Rescue prototype 0.3</title>
 <style>
 :root{color-scheme:dark;--bg:#151a20;--panel:#202832;--line:#394653;--text:#edf2f5;--muted:#aab6c2;--accent:#43b9d0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{margin:4px 0;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}.boardWrap,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.boardWrap{min-width:0}canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;touch-action:manipulation}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.stat{background:#151c23;border-radius:9px;padding:8px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:15px}.panel{display:grid;gap:10px}.sectionTitle{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.controls button,.reset{border:1px solid #465563;background:#2b3742;color:var(--text);border-radius:10px;padding:10px 7px;font:600 13px system-ui;min-height:44px;cursor:pointer}.controls button:active{transform:scale(.98)}.controls button:disabled{opacity:.35;cursor:not-allowed}.controls button.selected{border:2px solid #ffd166;background:#51452b;color:#fff1c4}.wide{grid-column:1/-1}.turnNote{padding:9px 10px;border-radius:9px;background:#17242b;border:1px solid #31515c;color:#b9eaf2;font-size:12px;min-height:40px}.log{font-size:12px;color:var(--muted);max-height:105px;overflow:auto;line-height:1.5}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:11px;color:var(--muted);margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.status{font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;background:#253d32;color:#a8e3b8}.status.bad{background:#56352a;color:#ffc18d}.debug{background:#151c23;border-radius:9px;padding:9px;font:11px ui-monospace,monospace;color:#b7c5d0;line-height:1.5;overflow-wrap:anywhere}.hint{font-size:11px;color:#95a3af;line-height:1.4}.reset{background:#34414c}.primary{background:#145568!important;border-color:#31869b!important}.danger{background:#612f2b!important;border-color:#a34b42!important}@media(max-width:760px){main{padding:9px}.layout{grid-template-columns:1fr}.panel{grid-template-columns:1fr 1fr}.panel>.sectionTitle,.panel .turnNote,.panel .debug,.panel .log,.panel .hint,.panel .reset{grid-column:1/-1}.controls{grid-column:1/-1}.boardWrap{padding:8px}.stats{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body><main>
-<div class="top"><div><h1>🚒 Fire Rescue — prototype 0.2</h1><p>Simulation sur grille entière · 16 × 16 · une action par tour</p></div><span id="gameStatus" class="status">En cours</span></div>
+<div class="top"><div><h1>🚒 Fire Rescue — prototype 0.3</h1><p>Simulation sur grille entière · 16 × 16 · une action par tour</p></div><span id="gameStatus" class="status">En cours</span></div>
 <div class="layout"><section class="boardWrap"><canvas id="board" width="640" height="640" aria-label="Carte de jeu 16 par 16"></canvas><div class="legend"><span><i class="dot" style="background:#d94b3d"></i>Avant</span><span><i class="dot" style="background:#f29a38"></i>Arrière</span><span><i class="dot" style="background:#0f76ff"></i>Direction passive / vitesse</span><span><i class="dot" style="background:#ffce45"></i>Incendie</span><span><i class="dot" style="background:#a97855"></i>Bâtiment</span></div><div class="stats"><div class="stat"><small>Tour</small><strong id="turn">0</strong></div><div class="stat"><small>Vitesse</small><strong id="speed">0</strong></div><div class="stat"><small>Direction passive</small><strong id="passive">→</strong></div><div class="stat"><small>Eau</small><strong id="water">3 / 3</strong></div><div class="stat"><small>Incendie</small><strong id="fireHealth">3</strong></div><div class="stat"><small>Rotation</small><strong id="rotation">Aucune</strong></div></div></section>
 <aside class="panel"><div class="sectionTitle">Commandes — une action par tour</div><div class="controls">
 <button data-action="left" id="leftBtn">↶ Tourner gauche</button><button data-action="right" id="rightBtn">Tourner droite ↷</button>
@@ -16,19 +16,16 @@
 <button data-action="hose">💧 Lance : on / off</button><button data-action="hoseLeft">⟲ Lance à gauche</button>
 <button data-action="hoseRight">⟳ Lance à droite</button><button data-action="refill">＋ Remplir</button>
 <button data-action="idle" class="wide">… Idle (passer un tour)</button>
-</div><div id="turnNote" class="turnNote">Choisis une action. Les actions impossibles sont refusées sans consommer de tour.</div><div class="sectionTitle">État discret du moteur</div><div id="debug" class="debug"></div><div class="sectionTitle">Historique</div><div id="log" class="log">Départ : camion à l'arrêt.</div><button class="reset wide" id="reset">↻ Recommencer le niveau</button><div class="hint">Prototype expérimental : positions du camion stockées en cases entières. Les rotations sont une première traduction discrète des nouveaux schémas, à valider avec toi avant de figer les règles.</div></aside></div>
+</div><div id="turnNote" class="turnNote">Choisis une action. Les actions impossibles sont refusées sans consommer de tour.</div><div class="sectionTitle">État discret du moteur</div><div id="debug" class="debug"></div><div class="sectionTitle">Historique</div><div id="log" class="log">Départ : camion à l'arrêt.</div><button class="reset wide" id="reset">↻ Recommencer le niveau</button><div class="hint">Prototype expérimental : positions du camion stockées en cases entières. Rotation discrète sur grille : une manœuvre est choisie tour par tour, puis le camion se réaligne.</div></aside></div>
 </main>
 <script>
 'use strict';
 const N=16,C=40,canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
-// Directions cardinales : 0=est, 1=sud, 2=ouest, 3=nord.
 const V=[{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}],ARROW=['→','↓','←','↑'];
-// Orientations du châssis sur huit axes, exprimées uniquement en décalages de cases entiers.
-const BODY=[{x:1,y:0},{x:1,y:1},{x:0,y:1},{x:-1,y:1},{x:-1,y:0},{x:-1,y:-1},{x:0,y:-1},{x:1,y:-1}];
 const buildings=[[0,0,4,3],[6,0,3,2],[12,0,4,3],[0,12,3,4],[12,12,4,4],[6,5,2,2],[9,10,3,2]];
 const hydrant={x:3,y:6};
 let s;
-function fresh(){s={turn:0,speed:0,passive:0,front:{x:3,y:9},rear:{x:2,y:9},bodyDir:0,turnDir:0,turnStep:0,turnSteps:0,turnStartSpeed:0,turnStartBodyDir:0,turnStartPassive:0,initialTurnDir:0,water:3,capacity:3,hose:false,hoseDir:0,fire:{x:11,y:5,health:3,deadline:30},damaged:false,over:false,won:false,log:[]};addLog('Départ : camion à l’arrêt, réservoir plein.');render()}
+function fresh(){s={turn:0,speed:0,passive:0,front:{x:3,y:9},rear:{x:2,y:9},turnStep:0,turnDir:0,turnStartPassive:0,turnTarget:0,water:3,capacity:3,hose:false,hoseDir:0,fire:{x:11,y:5,health:3,deadline:30},damaged:false,over:false,won:false,log:[]};addLog('Départ : camion à l’arrêt, réservoir plein.');render()}
 function addLog(t){s.log.unshift('T'+s.turn+' — '+t);s.log=s.log.slice(0,9)}
 function plus(p,v,n=1){return{x:p.x+v.x*n,y:p.y+v.y*n}}
 function same(a,b){return a.x===b.x&&a.y===b.y}
@@ -37,76 +34,147 @@ function buildingAt(p){return buildings.some(([x,y,w,h])=>p.x>=x&&p.x<x+w&&p.y>=
 function blocked(p){return !inside(p)||buildingAt(p)}
 function validTruck(f,r){return !blocked(f)&&!blocked(r)}
 function copy(p){return{x:p.x,y:p.y}}
-function rotateBody(dir){s.bodyDir=(s.bodyDir+dir+8)%8;s.front=plus(s.rear,BODY[s.bodyDir])}
+function dirFromTurn(base,side){return (base+(side<0?3:1))%4}
 function translateBoth(v,n){s.front=plus(s.front,v,n);s.rear=plus(s.rear,v,n)}
-function beginTurn(dir){
+function finishManeuver(){
+  const anchor=copy(s.front),d=V[s.turnTarget],steps=Math.max(1,s.speed);
+  // Le point bleu le plus éloigné est la future position du carré rouge.
+  // L'arrière rejoint le point bleu précédent : le camion redevient aligné.
+  s.rear=plus(anchor,d,steps-1);
+  s.front=plus(anchor,d,steps);
+  s.passive=s.turnTarget;
+  s.turnStep=0;s.turnDir=0;s.turnStartPassive=s.passive;s.turnTarget=s.passive;
+}
+function beginTurn(side){
   if(s.speed===0)return 'À vitesse 0, le camion ne peut pas tourner.';
-  if(s.turnStep>0){
-    // Une commande opposée inverse l'inertie déjà engagée ; même sens = poursuite normale.
-    if(dir!==s.turnDir){
-      s.turnDir=dir;
-      if(s.turnStep===1){const travel=s.turnStartSpeed;translateBoth(V[s.turnStartPassive],travel);s.bodyDir=s.turnStartBodyDir;s.passive=s.turnStartPassive;s.front=plus(s.rear,BODY[s.bodyDir]);s.speed=s.turnStartSpeed;finishTurn();return 'Rotation annulée : le camion retrouve son axe, avec sa vitesse initiale.';}
-      return 'Sens de rotation inversé : la manœuvre va se refermer.';
+  if(!s.turnStep){
+    const oldDir=s.passive,move=s.speed,sideDir=V[dirFromTurn(oldDir,side)];
+    // Le camion avance sur son axe passif ; l'avant prend un décalage latéral d'une case.
+    translateBoth(V[oldDir],move);
+    s.front=plus(s.front,sideDir,1);
+    s.turnStep=1;s.turnDir=side;s.turnStartPassive=oldDir;s.turnTarget=dirFromTurn(oldDir,side);
+    return `Manœuvre amorcée ${side<0?'à gauche':'à droite'}. Le point bleu indique la future position de l'avant.`;
+  }
+  // Pendant une manœuvre, une nouvelle commande gauche/droite choisit l'axe de sortie.
+  s.turnTarget=dirFromTurn(s.turnStartPassive,side);
+  s.turnDir=side;
+  if(s.speed>1)s.speed--;
+  finishManeuver();
+  return `Manœuvre terminée vers la ${side<0?'gauche':'droite'}.`;
+}
+function invalid(msg){document.getElementById('turnNote').textContent='Action refusée : '+msg+' Aucun tour consommé.';render(false)}
+function snapshot(){return {turn:s.turn,speed:s.speed,passive:s.passive,front:copy(s.front),rear:copy(s.rear),turnStep:s.turnStep,turnDir:s.turnDir,turnStartPassive:s.turnStartPassive,turnTarget:s.turnTarget,water:s.water,hose:s.hose,hoseDir:s.hoseDir,damaged:s.damaged,over:s.over,won:s.won,fire:{...s.fire}}}
+function restore(o){Object.assign(s,o)}
+function action(a){
+  if(s.over)return;
+  const old=snapshot();let msg='',moved=false;
+  const wasManeuvering=s.turnStep===1;
+  if(a==='accelerate'){
+    if(s.speed>=2)return invalid('vitesse déjà maximale.');
+    s.speed++;if(wasManeuvering){finishManeuver()}else{translateBoth(V[s.passive],s.speed)}moved=true;
+  }else if(a==='decelerate'){
+    if(s.speed<=0)return invalid('le camion est déjà à l’arrêt.');
+    const n=s.speed;s.speed--;if(wasManeuvering){finishManeuver()}else{translateBoth(V[s.passive],n)}moved=true;
+  }else if(a==='brake'){
+    if(s.speed!==2)return invalid('le freinage fort nécessite la vitesse 2.');
+    if(wasManeuvering){
+      const d=V[s.turnTarget],anchor=copy(s.front);
+      const movedFront=plus(anchor,d,2);
+      s.passive=(s.turnTarget+1)%4;
+      s.front=movedFront;
+      s.rear=plus(movedFront,V[(s.passive+2)%4]);
+    }else{
+      translateBoth(V[s.passive],2);
+      // Pivot cardinal de 90° autour de l'avant (rouge), jamais autour de l'arrière.
+      const pivot=copy(s.front);
+      s.passive=(s.passive+1)%4;
+      s.front=pivot;
+      s.rear=plus(pivot,V[(s.passive+2)%4]);
     }
-    return 'Rotation déjà engagée : elle se poursuit.';
+    s.speed=0;s.turnStep=0;s.turnDir=0;s.turnTarget=s.passive;moved=true;
+    msg='Freinage fort : déplacement de deux cases et pivot de 90°.';
+  }else if(a==='reverse'){
+    if(s.speed!==0)return invalid('il faut être à l’arrêt pour reculer.');
+    if(wasManeuvering)return invalid('termine d’abord la manœuvre.');
+    translateBoth(V[(s.passive+2)%4],1);moved=true;
+  }else if(a==='left'||a==='right'){
+    msg=beginTurn(a==='left'?-1:1);
+    if(msg.startsWith('À vitesse'))return invalid(msg);
+    moved=true;
+  }else if(a==='hose'){
+    if(s.hose){s.hose=false;msg='Lance éteinte.'}
+    else if(s.water>0){s.hose=true;msg='Lance allumée.'}
+    else return invalid('réservoir vide.');
+    if(wasManeuvering){finishManeuver();moved=true;}
+  }else if(a==='hoseLeft'||a==='hoseRight'){
+    s.hoseDir=(s.hoseDir+(a==='hoseLeft'?3:1))%4;msg='Orientation de la lance modifiée.';
+    if(wasManeuvering){finishManeuver();moved=true;}
+  }else if(a==='refill'){
+    const target=plus(s.front,V[(s.passive+2)%4]);
+    if(s.speed!==0||wasManeuvering||!same(target,hydrant))return invalid('arrête le camion avec sa case avant juste à côté de la bouche d’incendie.');
+    s.water=s.capacity;msg='Réservoir rempli.';
+  }else if(a==='idle'){
+    msg='Idle.';
+    if(wasManeuvering){finishManeuver();moved=true;}
+    else if(s.speed>0){translateBoth(V[s.passive],s.speed);moved=true;}
   }
-  s.turnDir=dir;s.initialTurnDir=dir;s.turnStep=1;s.turnStartSpeed=s.speed;s.turnStartBodyDir=s.bodyDir;s.turnStartPassive=s.passive;s.turnSteps=s.speed===1?2:3;
-  // Premier temps : avance sur l’axe passif, puis le châssis prend un angle de 45°.
-  const move=s.speed;translateBoth(V[s.passive],move);rotateBody(dir);
-  if(s.speed===2){s.speed=2;} // la vitesse passe à 1 pendant la suite de la manœuvre.
-  return `Virage amorcé ${dir<0?'à gauche':'à droite'}.`;
-}
-function continueTurn(){
-  if(!s.turnStep)return;
-  s.turnStep++;
-  if(s.turnStartSpeed===1){
-    // Deuxième temps : le camion termine son quart de tour sur la grille.
-    const newDir=(s.passive+(s.turnDir<0?3:1))%4;translateBoth(V[newDir],1);s.passive=newDir;rotateBody(s.turnDir);finishTurn();
-  }else{
-    // À vitesse 2, la manœuvre s'étale sur trois tours et finit à vitesse 1.
-    if(s.turnStep===2){translateBoth(V[s.passive],1);s.speed=1; /* le châssis reste à 45° pendant cette étape */}
-    else{const reversed=s.turnDir!==s.initialTurnDir; if(reversed){s.bodyDir=s.turnStartBodyDir;s.passive=s.turnStartPassive;s.front=plus(s.rear,BODY[s.bodyDir]);}else{const newDir=(s.passive+(s.turnDir<0?3:1))%4;translateBoth(V[newDir],1);s.passive=newDir;rotateBody(s.turnDir);}finishTurn();}
+  // Toute action autre que tourner termine une manœuvre en suivant le point bleu.
+  if(wasManeuvering && !['left','right'].includes(a) && s.turnStep){
+    finishManeuver();
   }
-}
-function finishTurn(){s.turnStep=0;s.turnSteps=0;s.turnDir=0;s.turnStartSpeed=0;s.initialTurnDir=0}
-function invalid(msg){document.getElementById('turnNote').textContent='Action refusée : '+msg+' Aucun tour consommé.';addLog('Action refusée — '+msg);render(false)}
-function action(a){if(s.over)return;const old={front:copy(s.front),rear:copy(s.rear),bodyDir:s.bodyDir,passive:s.passive,speed:s.speed,turnDir:s.turnDir,turnStep:s.turnStep,turnSteps:s.turnSteps,turnStartSpeed:s.turnStartSpeed,turnStartBodyDir:s.turnStartBodyDir,turnStartPassive:s.turnStartPassive,initialTurnDir:s.initialTurnDir,water:s.water,hose:s.hose,hoseDir:s.hoseDir};let msg='',moved=false;
-  if(a==='accelerate'){if(s.speed>=2)return invalid('vitesse déjà maximale.');s.speed++;translateBoth(V[s.passive],s.speed);moved=true;}
-  else if(a==='decelerate'){if(s.speed<=0)return invalid('le camion est déjà à l’arrêt.');const oldSpeed=s.speed;s.speed--;translateBoth(V[s.passive],oldSpeed);moved=true;}
-  else if(a==='brake'){if(s.speed!==2)return invalid('le freinage fort nécessite la vitesse 2.');translateBoth(V[s.passive],2);s.speed=0;moved=true;if(s.turnStep){const nd=(s.passive+(s.turnDir<0?3:1))%4;s.passive=nd;s.bodyDir=nd*2;s.front=plus(s.rear,BODY[s.bodyDir]);finishTurn();}}
-  else if(a==='reverse'){if(s.speed!==0)return invalid('il faut être à l’arrêt pour reculer.');translateBoth(V[(s.passive+2)%4],1);moved=true;}
-  else if(a==='left'||a==='right'){msg=beginTurn(a==='left'?-1:1);if(msg.startsWith('À vitesse'))return invalid(msg);moved=true;}
-  else if(a==='hose'){if(s.hose){s.hose=false;msg='Lance éteinte.'}else if(s.water>0){s.hose=true;msg='Lance allumée.'}else return invalid('réservoir vide.');}
-  else if(a==='hoseLeft'){s.hoseDir=(s.hoseDir+3)%4;msg='Lance orientée à gauche.'}
-  else if(a==='hoseRight'){s.hoseDir=(s.hoseDir+1)%4;msg='Lance orientée à droite.'}
-  else if(a==='refill'){const target=plus(s.front,V[(s.passive+2)%4]);if(s.speed!==0||!same(target,hydrant))return invalid('arrête le camion avec sa case avant juste à côté de la bouche d’incendie.');s.water=s.capacity;msg='Réservoir rempli.'}
-  else if(a==='idle'){msg='Temps mort.';if(s.turnStep){continueTurn();}else if(s.speed>0){translateBoth(V[s.passive],s.speed);moved=true;}}
-  // Les actions non-directionnelles poursuivent une rotation en cours, sauf freinage qui la termine.
-  if(s.turnStep&& !['left','right','idle','brake'].includes(a))continueTurn();
-  // Si une rotation était déjà engagée et que le joueur choisit un virage, sa phase progresse aussi.
-  if(s.turnStep&&['left','right'].includes(a)&&old.turnStep>0)continueTurn();
-  if(moved&&(!validTruck(s.front,s.rear))){const hitSpeed=Math.max(old.speed,s.speed);s.front=old.front;s.rear=old.rear;s.bodyDir=old.bodyDir;s.passive=old.passive;s.speed=0;s.turnDir=0;s.turnStep=0;s.turnSteps=0;s.turnStartSpeed=0;s.initialTurnDir=0;if(hitSpeed>=2){s.over=true;msg='Collision à vitesse 2 : échec.';}else{s.damaged=true;msg='Collision à vitesse 1 : camion abîmé, vitesse 0.';}}
+  if(moved&&!validTruck(s.front,s.rear)){
+    const impactSpeed=Math.max(old.speed,s.speed);
+    restore(old);s.speed=0;s.turnStep=0;s.turnDir=0;s.turnTarget=s.passive;
+    if(impactSpeed>=2){s.over=true;msg='Collision à vitesse 2 : échec.';}
+    else{s.damaged=true;msg='Collision à vitesse 1 : camion abîmé, vitesse 0.';}
+  }
   s.turn++;
-  // Le jet reste actif et consomme une unité à chaque tour ; il touche l'incendie s'il est sur sa ligne.
-  if(s.hose&&s.water>0){const d=V[(s.passive+s.hoseDir)%4];let hit=false;for(let i=1;i<=3;i++){const p=plus(s.front,d,i);if(same(p,s.fire)){hit=true;break;}if(buildingAt(p))break;}if(hit){s.fire.health--;msg+=(msg?' ':'')+'Le jet atteint l’incendie !';}s.water--;if(s.water===0)s.hose=false;}
-  s.fire.deadline--;if(s.fire.health<=0){s.over=true;s.won=true;msg='Incendie éteint : niveau terminé !';}else if(s.fire.deadline<=0){s.over=true;msg='Délai dépassé : échec.';}
+  if(s.hose&&s.water>0){
+    const d=V[(s.passive+s.hoseDir)%4];let hit=false;
+    for(let i=1;i<=3;i++){const p=plus(s.front,d,i);if(same(p,s.fire)){hit=true;break;}if(buildingAt(p))break;}
+    if(hit){s.fire.health--;msg+=(msg?' ':'')+'Le jet atteint l’incendie !';}
+    s.water--;if(s.water===0)s.hose=false;
+  }
+  s.fire.deadline--;
+  if(s.fire.health<=0){s.over=true;s.won=true;msg='Incendie éteint : niveau terminé !';}
+  else if(s.fire.deadline<=0){s.over=true;msg='Délai dépassé : échec.';}
   addLog(msg||label(a));render();
 }
 function label(a){return({left:'Virage à gauche',right:'Virage à droite',accelerate:'Accélération',decelerate:'Ralentissement',brake:'Freinage fort',reverse:'Marche arrière',hose:'Commande de lance',hoseLeft:'Rotation de lance à gauche',hoseRight:'Rotation de lance à droite',refill:'Remplissage',idle:'Idle'})[a]}
 function square(x,y,color,stroke='#18212a'){ctx.fillStyle=color;ctx.fillRect(x*C+3,y*C+3,C-6,C-6);ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.strokeRect(x*C+3,y*C+3,C-6,C-6)}
-function draw(){ctx.clearRect(0,0,640,640);ctx.fillStyle='#667c68';ctx.fillRect(0,0,640,640);
+function draw(){
+  ctx.clearRect(0,0,640,640);ctx.fillStyle='#667c68';ctx.fillRect(0,0,640,640);
   ctx.fillStyle='#343b46';ctx.fillRect(0,7*C,640,3*C);ctx.fillRect(6*C,0,3*C,640);ctx.fillRect(0,2*C,640,2*C);
-  ctx.strokeStyle='rgba(230,238,240,.15)';ctx.lineWidth=1;for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,640);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(640,i*C);ctx.stroke();}
+  ctx.strokeStyle='rgba(230,238,240,.15)';ctx.lineWidth=1;
+  for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,640);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(640,i*C);ctx.stroke();}
   buildings.forEach(([x,y,w,h])=>{ctx.fillStyle='#a97855';ctx.fillRect(x*C+2,y*C+2,w*C-4,h*C-4);ctx.fillStyle='#c69a77';ctx.fillRect(x*C+6,y*C+6,w*C-12,7);ctx.strokeStyle='#6b4935';ctx.strokeRect(x*C+2,y*C+2,w*C-4,h*C-4)});
   ctx.fillStyle='#43b9d0';ctx.beginPath();ctx.arc((hydrant.x+.5)*C,(hydrant.y+.5)*C,10,0,Math.PI*2);ctx.fill();
   if(s.fire.health>0){const fx=(s.fire.x+.5)*C,fy=(s.fire.y+.5)*C;ctx.fillStyle='#ffce45';ctx.beginPath();ctx.moveTo(fx,fy-17);ctx.quadraticCurveTo(fx+19,fy+2,fx,fy+17);ctx.quadraticCurveTo(fx-17,fy+3,fx,fy-17);ctx.fill();ctx.fillStyle='#e65a32';ctx.beginPath();ctx.arc(fx,fy,6,0,Math.PI*2);ctx.fill();}
   if(s.hose){const d=V[(s.passive+s.hoseDir)%4];ctx.strokeStyle='#43b9d0';ctx.lineWidth=4;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo((s.front.x+.5)*C,(s.front.y+.5)*C);ctx.lineTo((s.front.x+.5+d.x*3)*C,(s.front.y+.5+d.y*3)*C);ctx.stroke();ctx.setLineDash([])}
-  // Châssis : deux cases, positions entières. Aucune coordonnée trigonométrique.
-  square(s.rear.x,s.rear.y,s.damaged?'#bd7137':'#f29a38',s.damaged?'#ffe0a6':'#18212a');square(s.front.x,s.front.y,s.damaged?'#b83c32':'#d94b3d',s.damaged?'#ffe0a6':'#18212a');
-  // Direction passive : une ou deux cases bleues devant l'avant, selon la vitesse.
-  const d=V[s.passive];for(let i=1;i<=s.speed;i++){const p=plus(s.front,d,i);if(inside(p)){ctx.fillStyle='#0f76ff';ctx.fillRect(p.x*C+12,p.y*C+12,C-24,C-24)}}
+  square(s.rear.x,s.rear.y,s.damaged?'#bd7137':'#f29a38',s.damaged?'#ffe0a6':'#18212a');
+  square(s.front.x,s.front.y,s.damaged?'#b83c32':'#d94b3d',s.damaged?'#ffe0a6':'#18212a');
+  const moveDir=s.turnStep?V[s.turnTarget]:V[s.passive];
+  for(let i=1;i<=s.speed;i++){const p=plus(s.front,moveDir,i);if(inside(p)){ctx.fillStyle='#0f76ff';ctx.fillRect(p.x*C+12,p.y*C+12,C-24,C-24)}}
   if(s.turnStep){ctx.fillStyle='#ffd166';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(s.turnDir<0?'↶':'↷',(s.front.x+.5)*C,(s.front.y+.5)*C-20)}
 }
-function render(updateNote=true){draw();document.getElementById('turn').textContent=s.turn;document.getElementById('speed').textContent=s.speed+' case'+(s.speed>1?'s':'')+'/tour';document.getElementById('passive').textContent=ARROW[s.passive];document.getElementById('water').textContent=s.water+' / '+s.capacity;document.getElementById('fireHealth').textContent=Math.max(0,s.fire.health)+' · '+s.fire.deadline+' tours';document.getElementById('rotation').textContent=s.turnStep?`${s.turnDir<0?'Gauche':'Droite'} · ${s.turnStep}/${s.turnSteps}`:'Aucune';document.getElementById('debug').textContent=`Avant: (${s.front.x},${s.front.y})  Arrière: (${s.rear.x},${s.rear.y})\nDirection passive: ${s.passive} ${ARROW[s.passive]}  |  Châssis: ${s.bodyDir*45}°\nVitesse: ${s.speed}  |  Rotation: ${s.turnStep}/${s.turnSteps}  |  Abîmé: ${s.damaged?'oui':'non'}`;document.getElementById('log').innerHTML=s.log.map(x=>'• '+x).join('<br>');if(updateNote)document.getElementById('turnNote').textContent=s.turnStep?`Rotation en cours vers la ${s.turnDir<0?'gauche':'droite'} : la flèche reste sélectionnée. Direction passive ${ARROW[s.passive]}.`:'Choisis une action. Une action impossible ne consomme aucun tour.';document.getElementById('gameStatus').textContent=s.won?'Victoire !':s.over?'Échec':s.damaged?'Camion abîmé':'En cours';document.getElementById('gameStatus').className='status'+(s.over||s.damaged?' bad':'');document.querySelectorAll('[data-action]').forEach(b=>b.disabled=s.over);document.getElementById('leftBtn').classList.toggle('selected',s.turnStep>0&&s.turnDir<0);document.getElementById('rightBtn').classList.toggle('selected',s.turnStep>0&&s.turnDir>0)}
-document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));document.getElementById('reset').addEventListener('click',fresh);fresh();
+function render(updateNote=true){
+  draw();
+  document.getElementById('turn').textContent=s.turn;
+  document.getElementById('speed').textContent=s.speed+' case'+(s.speed>1?'s':'')+'/tour';
+  document.getElementById('passive').textContent=ARROW[s.passive];
+  document.getElementById('water').textContent=s.water+' / '+s.capacity;
+  document.getElementById('fireHealth').textContent=Math.max(0,s.fire.health)+' · '+s.fire.deadline+' tours';
+  document.getElementById('rotation').textContent=s.turnStep?`${s.turnDir<0?'Gauche':'Droite'} · manœuvre`:'Aucune';
+  document.getElementById('debug').textContent=`Avant: (${s.front.x},${s.front.y})  Arrière: (${s.rear.x},${s.rear.y})\nDirection passive: ${s.passive} ${ARROW[s.passive]}  |  Sortie de manœuvre: ${ARROW[s.turnTarget]}\nVitesse: ${s.speed}  |  Manœuvre: ${s.turnStep?'oui':'non'}  |  Abîmé: ${s.damaged?'oui':'non'}`;
+  document.getElementById('log').innerHTML=s.log.map(x=>'• '+x).join('<br>');
+  if(updateNote)document.getElementById('turnNote').textContent=s.turnStep?'Manœuvre en cours : Idle suit le point bleu et redresse le camion. Tourner choisit la direction de sortie.':'Choisis une action. Une action impossible ne consomme aucun tour.';
+  document.getElementById('gameStatus').textContent=s.won?'Victoire !':s.over?'Échec':s.damaged?'Camion abîmé':'En cours';
+  document.getElementById('gameStatus').className='status'+(s.over||s.damaged?' bad':'');
+  document.querySelectorAll('[data-action]').forEach(b=>b.disabled=s.over);
+  document.getElementById('leftBtn').classList.toggle('selected',s.turnStep>0&&s.turnDir<0);
+  document.getElementById('rightBtn').classList.toggle('selected',s.turnStep>0&&s.turnDir>0);
+}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
+document.getElementById('reset').addEventListener('click',fresh);
+fresh();
 </script></body></html>
