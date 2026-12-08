@@ -49,13 +49,15 @@ function beginTurn(side){
   if(s.speed===0)return 'À vitesse 0, le camion ne peut pas tourner.';
   if(!s.turnStep){
     const oldDir=s.passive,move=s.speed,sideDir=V[dirFromTurn(oldDir,side)];
-    // Le camion avance sur son axe passif ; l'avant prend un décalage latéral d'une case.
+    // Première commande : le camion amorce son décalage, mais le point bleu
+    // conserve encore l'axe passif. La direction de sortie n'est pas choisie
+    // tant que le joueur ne tourne pas à nouveau pendant la manœuvre.
     translateBoth(V[oldDir],move);
     s.front=plus(s.front,sideDir,1);
-    s.turnStep=1;s.turnDir=side;s.turnStartPassive=oldDir;s.turnTarget=dirFromTurn(oldDir,side);
-    return `Manœuvre amorcée ${side<0?'à gauche':'à droite'}. Le point bleu indique la future position de l'avant.`;
+    s.turnStep=1;s.turnDir=side;s.turnStartPassive=oldDir;s.turnTarget=oldDir;
+    return `Manœuvre amorcée ${side<0?'à gauche':'à droite'}. Le point bleu conserve l'axe initial.`;
   }
-  // Pendant une manœuvre, une nouvelle commande gauche/droite choisit l'axe de sortie.
+  // Une deuxième commande pendant la manœuvre peut changer l'axe du point bleu.
   s.turnTarget=dirFromTurn(s.turnStartPassive,side);
   s.turnDir=side;
   if(s.speed>1)s.speed--;
