@@ -2,13 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TMASO Arcade — Fire Rescue prototype 0.5</title>
+<title>TMASO Arcade — Fire Rescue prototype 0.6</title>
 <style>
-:root{color-scheme:dark;--bg:#151a20;--panel:#202832;--line:#394653;--text:#edf2f5;--muted:#aab6c2;--accent:#43b9d0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{margin:4px 0;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}.boardWrap,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.boardWrap{min-width:0}canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;touch-action:manipulation}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.stat{background:#151c23;border-radius:9px;padding:8px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:15px}.panel{display:grid;gap:10px}.sectionTitle{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.controls button,.reset{border:1px solid #465563;background:#2b3742;color:var(--text);border-radius:10px;padding:10px 7px;font:600 13px system-ui;min-height:44px;cursor:pointer}.controls button:active{transform:scale(.98)}.controls button:disabled{opacity:.35;cursor:not-allowed}.controls button.selected{border:2px solid #ffd166;background:#51452b;color:#fff1c4}.wide{grid-column:1/-1}.turnNote{padding:9px 10px;border-radius:9px;background:#17242b;border:1px solid #31515c;color:#b9eaf2;font-size:12px;min-height:40px}.log{font-size:12px;color:var(--muted);max-height:105px;overflow:auto;line-height:1.5}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:11px;color:var(--muted);margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.status{font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;background:#253d32;color:#a8e3b8}.status.bad{background:#56352a;color:#ffc18d}.debug{background:#151c23;border-radius:9px;padding:9px;font:11px ui-monospace,monospace;color:#b7c5d0;line-height:1.5;overflow-wrap:anywhere}.hint{font-size:11px;color:#95a3af;line-height:1.4}.reset{background:#34414c}.primary{background:#145568!important;border-color:#31869b!important}.danger{background:#612f2b!important;border-color:#a34b42!important}@media(max-width:760px){main{padding:9px}.layout{grid-template-columns:1fr}.panel{grid-template-columns:1fr 1fr}.panel>.sectionTitle,.panel .turnNote,.panel .debug,.panel .log,.panel .hint,.panel .reset{grid-column:1/-1}.controls{grid-column:1/-1}.boardWrap{padding:8px}.stats{grid-template-columns:repeat(3,1fr)}}
+:root{color-scheme:dark;--bg:#151a20;--panel:#202832;--line:#394653;--text:#edf2f5;--muted:#aab6c2;--accent:#43b9d0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{margin:4px 0;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}.boardWrap,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.boardWrap{min-width:0}canvas{display:block;width:100%;height:auto;aspect-ratio:auto;image-rendering:pixelated;border-radius:8px;touch-action:manipulation}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.stat{background:#151c23;border-radius:9px;padding:8px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:15px}.panel{display:grid;gap:10px}.sectionTitle{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.controls button,.reset{border:1px solid #465563;background:#2b3742;color:var(--text);border-radius:10px;padding:10px 7px;font:600 13px system-ui;min-height:44px;cursor:pointer}.controls button:active{transform:scale(.98)}.controls button:disabled{opacity:.35;cursor:not-allowed}.controls button.selected{border:2px solid #ffd166;background:#51452b;color:#fff1c4}.wide{grid-column:1/-1}.turnNote{padding:9px 10px;border-radius:9px;background:#17242b;border:1px solid #31515c;color:#b9eaf2;font-size:12px;min-height:40px}.log{font-size:12px;color:var(--muted);max-height:105px;overflow:auto;line-height:1.5}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:11px;color:var(--muted);margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.status{font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;background:#253d32;color:#a8e3b8}.status.bad{background:#56352a;color:#ffc18d}.debug{background:#151c23;border-radius:9px;padding:9px;font:11px ui-monospace,monospace;color:#b7c5d0;line-height:1.5;overflow-wrap:anywhere}.hint{font-size:11px;color:#95a3af;line-height:1.4}.reset{background:#34414c}.loadMap{border:1px solid #31869b;background:#145568;color:var(--text);border-radius:9px;padding:8px 11px;font:600 12px system-ui;cursor:pointer}.primary{background:#145568!important;border-color:#31869b!important}.danger{background:#612f2b!important;border-color:#a34b42!important}@media(max-width:760px){main{padding:9px}.layout{grid-template-columns:1fr}.panel{grid-template-columns:1fr 1fr}.panel>.sectionTitle,.panel .turnNote,.panel .debug,.panel .log,.panel .hint,.panel .reset{grid-column:1/-1}.controls{grid-column:1/-1}.boardWrap{padding:8px}.stats{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body><main>
-<div class="top"><div><h1>🚒 Fire Rescue — prototype 0.5</h1><p>Simulation sur grille entière · 16 × 16 · une action par tour</p></div><span id="gameStatus" class="status">En cours</span></div>
-<div class="layout"><section class="boardWrap"><canvas id="board" width="640" height="640" aria-label="Carte de jeu 16 par 16"></canvas><div class="legend"><span><i class="dot" style="background:#d94b3d"></i>Avant</span><span><i class="dot" style="background:#f29a38"></i>Arrière</span><span><i class="dot" style="background:#0f76ff"></i>Direction passive / vitesse</span><span><i class="dot" style="background:#ffce45"></i>Incendie</span><span><i class="dot" style="background:#a97855"></i>Bâtiment</span></div><div class="stats"><div class="stat"><small>Tour</small><strong id="turn">0</strong></div><div class="stat"><small>Vitesse</small><strong id="speed">0</strong></div><div class="stat"><small>Direction passive</small><strong id="passive">→</strong></div><div class="stat"><small>Eau</small><strong id="water">3 / 3</strong></div><div class="stat"><small>Incendie</small><strong id="fireHealth">3</strong></div><div class="stat"><small>Rotation</small><strong id="rotation">Aucune</strong></div></div></section>
+<div class="top"><div><h1>🚒 Fire Rescue — prototype 0.6</h1><p id="levelInfo">Simulation sur grille entière · 16 × 16 · une action par tour</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="loadMap" id="loadMapButton">Charger une carte JSON</button><input id="mapFile" type="file" accept=".json,application/json" hidden><span id="gameStatus" class="status">En cours</span></div></div>
+<div class="layout"><section class="boardWrap"><canvas id="board" width="640" height="640" aria-label="Carte de jeu 16 par 16"></canvas><div class="legend"><span><i class="dot" style="background:#d94b3d"></i>Avant</span><span><i class="dot" style="background:#f29a38"></i>Arrière</span><span><i class="dot" style="background:#0f76ff"></i>Direction passive / vitesse</span><span><i class="dot" style="background:#ffce45"></i>Incendie</span><span><i class="dot" style="background:#a97855"></i>Bâtiment</span></div><div class="stats"><div class="stat"><small>Tour</small><strong id="turn">0</strong></div><div class="stat"><small>Vitesse</small><strong id="speed">0</strong></div><div class="stat"><small>Direction passive</small><strong id="passive">→</strong></div><div class="stat"><small>Eau</small><strong id="water">3 / 3</strong></div><div class="stat"><small>Incendies</small><strong id="fireHealth">1 actif</strong></div><div class="stat"><small>Rotation</small><strong id="rotation">Aucune</strong></div></div></section>
 <aside class="panel"><div class="sectionTitle">Commandes — une action par tour</div><div class="controls">
 <button data-action="left" id="leftBtn">↶ Tourner gauche</button><button data-action="right" id="rightBtn">Tourner droite ↷</button>
 <button data-action="accelerate">↑ Accélérer</button><button data-action="decelerate">↓ Ralentir</button>
@@ -16,21 +16,39 @@
 <button data-action="hose">💧 Lance : on / off</button><button data-action="hoseLeft">⟲ Lance à gauche</button>
 <button data-action="hoseRight">⟳ Lance à droite</button><button data-action="refill">＋ Remplir</button>
 <button data-action="idle" class="wide">… Idle (passer un tour)</button>
-</div><div id="turnNote" class="turnNote">Choisis une action. Les actions impossibles sont refusées sans consommer de tour.</div><div class="sectionTitle">État discret du moteur</div><div id="debug" class="debug"></div><div class="sectionTitle">Historique</div><div id="log" class="log">Départ : camion à l'arrêt.</div><button class="reset wide" id="reset">↻ Recommencer le niveau</button><div class="hint">Prototype expérimental : positions du camion stockées en cases entières. Rotation discrète sur grille : une manœuvre est choisie tour par tour, puis le camion se réaligne.</div></aside></div>
+</div><div id="turnNote" class="turnNote">Choisis une action. Les actions impossibles sont refusées sans consommer de tour.</div><div class="sectionTitle">État discret du moteur</div><div id="debug" class="debug"></div><div class="sectionTitle">Historique</div><div id="log" class="log">Départ : camion à l'arrêt.</div><button class="reset wide" id="reset">↻ Recommencer le niveau</button><div class="hint">Prototype expérimental : positions entières, cartes JSON de l’éditeur et manœuvres discrètes sur grille.</div></aside></div>
 </main>
 <script>
 'use strict';
-const N=16,C=40,canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+let MAP_W=16,MAP_H=16,C=40;
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
 const V=[{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}],ARROW=['→','↓','←','↑'];
-const buildings=[[0,0,4,3],[6,0,3,2],[12,0,4,3],[0,12,3,4],[12,12,4,4],[6,5,2,2],[9,10,3,2]];
-const hydrant={x:3,y:6};
+const DIR_INDEX={east:0,south:1,west:2,north:3};
+let levelName='Niveau de démonstration',terrain=[],levelHydrants=[],levelFires=[],levelTruck={x:3,y:9,direction:0,speed:0};
 let s;
-function fresh(){s={turn:0,speed:0,passive:0,front:{x:3,y:9},rear:{x:2,y:9},turnStep:0,turnDir:0,turnStartPassive:0,turnTarget:0,water:3,capacity:3,hose:false,hoseDir:0,fire:{x:11,y:5,health:3,deadline:30},damaged:false,over:false,won:false,log:[]};addLog('Départ : camion à l’arrêt, réservoir plein.');render()}
+function makeDefaultLevel(){
+  MAP_W=16;MAP_H=16;terrain=Array.from({length:MAP_H},()=>Array.from({length:MAP_W},()=>({tile:'grass'})));
+  for(let y=7;y<=9;y++)for(let x=0;x<MAP_W;x++)terrain[y][x]={tile:'road'};
+  for(let y=0;y<MAP_H;y++)for(let x=6;x<=8;x++)terrain[y][x]={tile:'road'};
+  for(let y=2;y<=3;y++)for(let x=0;x<MAP_W;x++)terrain[y][x]={tile:'road'};
+  [[0,0,4,3],[6,0,3,2],[12,0,4,3],[0,12,3,4],[12,12,4,4],[6,5,2,2],[9,10,3,2]].forEach(([x,y,w,h])=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(xx<MAP_W&&yy<MAP_H)terrain[yy][xx]={tile:'building'};});
+  levelHydrants=[{x:3,y:6}];
+  levelFires=[{x:11,y:5,health:3,maxHealth:3,deadline:30,initialDeadline:30}];
+  levelTruck={x:3,y:9,direction:0,speed:0};levelName='Niveau de démonstration';
+  resizeCanvas();
+}
+function resizeCanvas(){canvas.width=MAP_W*C;canvas.height=MAP_H*C;}
+function fresh(){
+  const front={x:levelTruck.x,y:levelTruck.y},d=V[levelTruck.direction];
+  s={turn:0,speed:levelTruck.speed,passive:levelTruck.direction,front,rear:{x:front.x-d.x,y:front.y-d.y},turnStep:0,turnDir:0,turnStartPassive:levelTruck.direction,turnTarget:levelTruck.direction,water:3,capacity:3,hose:false,hoseDir:0,fires:levelFires.map(f=>({...f})),damaged:false,over:false,won:false,log:[]};
+  addLog(`Départ : ${levelName}.`);render();
+}
 function addLog(t){s.log.unshift('T'+s.turn+' — '+t);s.log=s.log.slice(0,9)}
 function plus(p,v,n=1){return{x:p.x+v.x*n,y:p.y+v.y*n}}
 function same(a,b){return a.x===b.x&&a.y===b.y}
-function inside(p){return p.x>=0&&p.y>=0&&p.x<N&&p.y<N}
-function buildingAt(p){return buildings.some(([x,y,w,h])=>p.x>=x&&p.x<x+w&&p.y>=y&&p.y<y+h)}
+function inside(p){return p.x>=0&&p.y>=0&&p.x<MAP_W&&p.y<MAP_H}
+function tileAt(p){return inside(p)?terrain[p.y][p.x]?.tile:'void'}
+function buildingAt(p){return ['building','wall','water'].includes(tileAt(p))}
 function blocked(p){return !inside(p)||buildingAt(p)}
 function validTruck(f,r){return !blocked(f)&&!blocked(r)}
 function copy(p){return{x:p.x,y:p.y}}
@@ -63,6 +81,9 @@ function beginTurn(side){
   if(s.turnStep===1 && s.speed===2){
     s.speed=1;
     translateBoth(V[s.turnTarget],1);
+    // Le camion entier se décale d’une case dans le sens de la manœuvre :
+    // l’écart diagonal entre les deux cases reste constant.
+    translateBoth(V[dirFromTurn(s.turnStartPassive,s.turnDir)],1);
     s.turnStep=2;
     return 'Manœuvre : ralentissement à vitesse 1 et décalage d’une case. Direction encore inchangée.';
   }
@@ -71,13 +92,17 @@ function beginTurn(side){
   // de sortie. Cela couvre le deuxième tourner à vitesse 1 et le troisième
   // tourner après une manœuvre amorcée à vitesse 2.
   if(s.turnStep===1 && s.speed===1 && side!==s.turnDir){
-    // Gauche puis droite (ou inversement) : on exécute d'abord l'équivalent
-    // d'Idle pour achever la première manœuvre, puis on enregistre le nouveau
-    // virage sans faire un second déplacement dans ce même tour.
-    finishManeuver();
-    s.turnStep=3; // nouveau virage demandé, déplacement initial déjà consommé
-    s.turnDir=side;s.turnStartPassive=s.passive;s.turnTarget=s.passive;
-    return `Première manœuvre achevée, puis nouveau virage ${side<0?'à gauche':'à droite'} amorcé sans second déplacement.`;
+    // Gauche-droite (ou droite-gauche) = Idle de réalignement, puis amorce
+    // du virage opposé sans deuxième déplacement : l’orange rejoint l’ancienne
+    // case rouge ; le rouge avance d’une case et se décale vers la nouvelle direction.
+    const oldFront=copy(s.front);
+    const base=V[s.turnStartPassive];
+    const newSide=V[dirFromTurn(s.turnStartPassive,side)];
+    s.rear=oldFront;
+    s.front=plus(plus(oldFront,base,1),newSide,1);
+    s.turnStep=3;
+    s.turnDir=side;s.turnTarget=s.turnStartPassive;
+    return `Première manœuvre réalignée, puis nouveau virage ${side<0?'à gauche':'à droite'} amorcé sans second déplacement.`;
   }
 
   s.turnTarget=dirFromTurn(s.turnStartPassive,side);
@@ -86,7 +111,7 @@ function beginTurn(side){
   return `Manœuvre terminée vers la ${side<0?'gauche':'droite'}.`;
 }
 function invalid(msg){document.getElementById('turnNote').textContent='Action refusée : '+msg+' Aucun tour consommé.';render(false)}
-function snapshot(){return {turn:s.turn,speed:s.speed,passive:s.passive,front:copy(s.front),rear:copy(s.rear),turnStep:s.turnStep,turnDir:s.turnDir,turnStartPassive:s.turnStartPassive,turnTarget:s.turnTarget,water:s.water,hose:s.hose,hoseDir:s.hoseDir,damaged:s.damaged,over:s.over,won:s.won,fire:{...s.fire}}}
+function snapshot(){return {turn:s.turn,speed:s.speed,passive:s.passive,front:copy(s.front),rear:copy(s.rear),turnStep:s.turnStep,turnDir:s.turnDir,turnStartPassive:s.turnStartPassive,turnTarget:s.turnTarget,water:s.water,hose:s.hose,hoseDir:s.hoseDir,damaged:s.damaged,over:s.over,won:s.won,fires:s.fires.map(f=>({...f}))}}
 function restore(o){Object.assign(s,o)}
 function action(a){
   if(s.over)return;
@@ -100,22 +125,16 @@ function action(a){
     const n=s.speed;s.speed--;if(wasManeuvering){finishManeuver()}else{translateBoth(V[s.passive],n)}moved=true;
   }else if(a==='brake'){
     if(s.speed!==2)return invalid('le freinage fort nécessite la vitesse 2.');
-    if(wasManeuvering){
-      const d=V[s.turnTarget],anchor=copy(s.front);
-      const movedFront=plus(anchor,d,2);
-      s.passive=(s.turnTarget+3)%4;
-      s.front=movedFront;
-      s.rear=plus(movedFront,V[(s.passive+2)%4]);
-    }else{
-      translateBoth(V[s.passive],2);
-      // Pivot cardinal de 90° autour de l'avant (rouge), jamais autour de l'arrière.
-      const pivot=copy(s.front);
-      s.passive=(s.passive+3)%4;
-      s.front=pivot;
-      s.rear=plus(pivot,V[(s.passive+2)%4]);
-    }
+    // Freinage fort : l’orange avance de 3 cases ; le rouge avance de 2
+    // cases puis se décale d’une case à gauche (90°) par rapport à l’axe.
+    const axis=wasManeuvering?s.turnTarget:s.passive;
+    const forward=V[axis],left=V[(axis+3)%4];
+    const oldFront=copy(s.front),oldRear=copy(s.rear);
+    s.front=plus(plus(oldFront,forward,2),left,1);
+    s.rear=plus(oldRear,forward,3);
+    s.passive=(axis+3)%4;
     s.speed=0;s.turnStep=0;s.turnDir=0;s.turnTarget=s.passive;moved=true;
-    msg='Freinage fort : déplacement de deux cases et pivot de 90° vers la gauche.';
+    msg='Freinage fort : orange +3 cases ; rouge +2 cases puis décalage à gauche de 90°.';
   }else if(a==='reverse'){
     if(s.speed!==0)return invalid('il faut être à l’arrêt pour reculer.');
     if(wasManeuvering)return invalid('termine d’abord la manœuvre.');
@@ -134,7 +153,7 @@ function action(a){
     if(wasManeuvering){finishManeuver();moved=true;}
   }else if(a==='refill'){
     const target=plus(s.front,V[(s.passive+2)%4]);
-    if(s.speed!==0||wasManeuvering||!same(target,hydrant))return invalid('arrête le camion avec sa case avant juste à côté de la bouche d’incendie.');
+    if(s.speed!==0||wasManeuvering||!levelHydrants.some(h=>same(target,h)))return invalid('arrête le camion avec sa case avant juste à côté d’une bouche d’incendie.');
     s.water=s.capacity;msg='Réservoir rempli.';
   }else if(a==='idle'){
     msg='Idle.';
@@ -153,32 +172,42 @@ function action(a){
   }
   s.turn++;
   if(s.hose&&s.water>0){
-    const d=V[(s.passive+s.hoseDir)%4];let hit=false;
-    for(let i=1;i<=3;i++){const p=plus(s.front,d,i);if(same(p,s.fire)){hit=true;break;}if(buildingAt(p))break;}
-    if(hit){s.fire.health--;msg+=(msg?' ':'')+'Le jet atteint l’incendie !';}
+    const d=V[(s.passive+s.hoseDir)%4];let hit=null;
+    for(let i=1;i<=3;i++){
+      const p=plus(s.front,d,i);
+      hit=s.fires.find(f=>f.health>0&&same(p,f));
+      if(hit)break;
+      if(buildingAt(p))break;
+    }
+    if(hit){hit.health--;msg+=(msg?' ':'')+'Le jet atteint un incendie !';}
     s.water--;if(s.water===0)s.hose=false;
   }
-  s.fire.deadline--;
-  if(s.fire.health<=0){s.over=true;s.won=true;msg='Incendie éteint : niveau terminé !';}
-  else if(s.fire.deadline<=0){s.over=true;msg='Délai dépassé : échec.';}
+  s.fires.forEach(f=>{if(f.health>0)f.deadline--;});
+  if(s.fires.some(f=>f.health>0&&f.deadline<=0)){s.over=true;msg='Délai dépassé pour un incendie : échec.';}
+  else if(s.fires.length>0&&s.fires.every(f=>f.health<=0)){s.over=true;s.won=true;msg='Tous les incendies sont éteints : niveau terminé !';}
   addLog(msg||label(a));render();
 }
 function label(a){return({left:'Virage à gauche',right:'Virage à droite',accelerate:'Accélération',decelerate:'Ralentissement',brake:'Freinage fort',reverse:'Marche arrière',hose:'Commande de lance',hoseLeft:'Rotation de lance à gauche',hoseRight:'Rotation de lance à droite',refill:'Remplissage',idle:'Idle'})[a]}
 function square(x,y,color,stroke='#18212a'){ctx.fillStyle=color;ctx.fillRect(x*C+3,y*C+3,C-6,C-6);ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.strokeRect(x*C+3,y*C+3,C-6,C-6)}
 function draw(){
-  ctx.clearRect(0,0,640,640);ctx.fillStyle='#667c68';ctx.fillRect(0,0,640,640);
-  ctx.fillStyle='#343b46';ctx.fillRect(0,7*C,640,3*C);ctx.fillRect(6*C,0,3*C,640);ctx.fillRect(0,2*C,640,2*C);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const colors={grass:'#667c68',road:'#343b46',sidewalk:'#99998f',building:'#a97855',wall:'#55515b',water:'#286b9b',empty:'#202832'};
+  for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){
+    const tile=terrain[y]?.[x]?.tile||'road';ctx.fillStyle=colors[tile]||colors.road;ctx.fillRect(x*C,y*C,C,C);
+    if(tile==='building'){ctx.fillStyle='#c69a77';ctx.fillRect(x*C+6,y*C+6,C-12,7);ctx.strokeStyle='#6b4935';ctx.strokeRect(x*C+2,y*C+2,C-4,C-4);}
+    else if(tile==='wall'){ctx.strokeStyle='#89838f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x*C+5,y*C+5);ctx.lineTo((x+1)*C-5,(y+1)*C-5);ctx.moveTo((x+1)*C-5,y*C+5);ctx.lineTo(x*C+5,(y+1)*C-5);ctx.stroke();}
+  }
   ctx.strokeStyle='rgba(230,238,240,.15)';ctx.lineWidth=1;
-  for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,640);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(640,i*C);ctx.stroke();}
-  buildings.forEach(([x,y,w,h])=>{ctx.fillStyle='#a97855';ctx.fillRect(x*C+2,y*C+2,w*C-4,h*C-4);ctx.fillStyle='#c69a77';ctx.fillRect(x*C+6,y*C+6,w*C-12,7);ctx.strokeStyle='#6b4935';ctx.strokeRect(x*C+2,y*C+2,w*C-4,h*C-4)});
-  ctx.fillStyle='#43b9d0';ctx.beginPath();ctx.arc((hydrant.x+.5)*C,(hydrant.y+.5)*C,10,0,Math.PI*2);ctx.fill();
-  if(s.fire.health>0){const fx=(s.fire.x+.5)*C,fy=(s.fire.y+.5)*C;ctx.fillStyle='#ffce45';ctx.beginPath();ctx.moveTo(fx,fy-17);ctx.quadraticCurveTo(fx+19,fy+2,fx,fy+17);ctx.quadraticCurveTo(fx-17,fy+3,fx,fy-17);ctx.fill();ctx.fillStyle='#e65a32';ctx.beginPath();ctx.arc(fx,fy,6,0,Math.PI*2);ctx.fill();}
-  if(s.hose){const d=V[(s.passive+s.hoseDir)%4];ctx.strokeStyle='#43b9d0';ctx.lineWidth=4;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo((s.front.x+.5)*C,(s.front.y+.5)*C);ctx.lineTo((s.front.x+.5+d.x*3)*C,(s.front.y+.5+d.y*3)*C);ctx.stroke();ctx.setLineDash([])}
+  for(let x=0;x<=MAP_W;x++){ctx.beginPath();ctx.moveTo(x*C,0);ctx.lineTo(x*C,MAP_H*C);ctx.stroke();}
+  for(let y=0;y<=MAP_H;y++){ctx.beginPath();ctx.moveTo(0,y*C);ctx.lineTo(MAP_W*C,y*C);ctx.stroke();}
+  levelHydrants.forEach(h=>{ctx.fillStyle='#43b9d0';ctx.beginPath();ctx.arc((h.x+.5)*C,(h.y+.5)*C,Math.max(6,C*.25),0,Math.PI*2);ctx.fill();ctx.fillStyle='#12313b';ctx.font=`bold ${Math.floor(C*.42)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',(h.x+.5)*C,(h.y+.5)*C);});
+  s.fires.forEach(f=>{if(f.health<=0)return;const fx=(f.x+.5)*C,fy=(f.y+.5)*C;ctx.fillStyle='#ffce45';ctx.beginPath();ctx.moveTo(fx,fy-C*.42);ctx.quadraticCurveTo(fx+C*.48,fy,fx,fy+C*.42);ctx.quadraticCurveTo(fx-C*.42,fy,fx,fy-C*.42);ctx.fill();ctx.fillStyle='#e65a32';ctx.beginPath();ctx.arc(fx,fy,Math.max(3,C*.15),0,Math.PI*2);ctx.fill();});
+  if(s.hose){const d=V[(s.passive+s.hoseDir)%4];ctx.strokeStyle='#43b9d0';ctx.lineWidth=4;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo((s.front.x+.5)*C,(s.front.y+.5)*C);ctx.lineTo((s.front.x+.5+d.x*3)*C,(s.front.y+.5+d.y*3)*C);ctx.stroke();ctx.setLineDash([]);}
   square(s.rear.x,s.rear.y,s.damaged?'#bd7137':'#f29a38',s.damaged?'#ffe0a6':'#18212a');
   square(s.front.x,s.front.y,s.damaged?'#b83c32':'#d94b3d',s.damaged?'#ffe0a6':'#18212a');
   const moveDir=s.turnStep?V[s.turnTarget]:V[s.passive];
-  for(let i=1;i<=s.speed;i++){const p=plus(s.front,moveDir,i);if(inside(p)){ctx.fillStyle='#0f76ff';ctx.fillRect(p.x*C+12,p.y*C+12,C-24,C-24)}}
-  if(s.turnStep){ctx.fillStyle='#ffd166';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(s.turnDir<0?'↶':'↷',(s.front.x+.5)*C,(s.front.y+.5)*C-20)}
+  for(let i=1;i<=s.speed;i++){const p=plus(s.front,moveDir,i);if(inside(p)){ctx.fillStyle='#0f76ff';ctx.fillRect(p.x*C+12,p.y*C+12,C-24,C-24);}}
+  if(s.turnStep){ctx.fillStyle='#ffd166';ctx.font=`bold ${Math.floor(C*.6)}px system-ui`;ctx.textAlign='center';ctx.fillText(s.turnDir<0?'↶':'↷',(s.front.x+.5)*C,(s.front.y+.5)*C-C*.5);}
 }
 function render(updateNote=true){
   draw();
@@ -186,8 +215,9 @@ function render(updateNote=true){
   document.getElementById('speed').textContent=s.speed+' case'+(s.speed>1?'s':'')+'/tour';
   document.getElementById('passive').textContent=ARROW[s.passive];
   document.getElementById('water').textContent=s.water+' / '+s.capacity;
-  document.getElementById('fireHealth').textContent=Math.max(0,s.fire.health)+' · '+s.fire.deadline+' tours';
+  const activeFires=s.fires.filter(f=>f.health>0);document.getElementById('fireHealth').textContent=`${activeFires.length} actif(s) / ${s.fires.length}`;
   document.getElementById('rotation').textContent=s.turnStep?`${s.turnDir<0?'Gauche':'Droite'} · manœuvre`:'Aucune';
+  document.getElementById('levelInfo').textContent=`${levelName} · ${MAP_W} × ${MAP_H} · une action par tour`;
   document.getElementById('debug').textContent=`Avant: (${s.front.x},${s.front.y})  Arrière: (${s.rear.x},${s.rear.y})\nDirection passive: ${s.passive} ${ARROW[s.passive]}  |  Sortie de manœuvre: ${ARROW[s.turnTarget]}\nVitesse: ${s.speed}  |  Phase: ${s.turnStep===0?'aucune':s.turnStep===1?'amorcée':s.turnStep===2?'ralentie à 1':'nouveau virage en attente'}  |  Abîmé: ${s.damaged?'oui':'non'}`;
   document.getElementById('log').innerHTML=s.log.map(x=>'• '+x).join('<br>');
   if(updateNote)document.getElementById('turnNote').textContent=s.turnStep?'Manœuvre en cours : à vitesse 2, le deuxième tourner ralentit et décale ; à vitesse 1, tourner choisit la direction de sortie. Idle suit le point bleu et redresse le camion.':'Choisis une action. Une action impossible ne consomme aucun tour.';
@@ -197,7 +227,32 @@ function render(updateNote=true){
   document.getElementById('leftBtn').classList.toggle('selected',s.turnStep>0&&s.turnDir<0);
   document.getElementById('rightBtn').classList.toggle('selected',s.turnStep>0&&s.turnDir>0);
 }
+
+function loadMapData(data){
+  if(data?.format!=='fire-rescue-map'||!Array.isArray(data.grid))throw new Error('Ce fichier ne semble pas être une carte Fire Rescue.');
+  const h=data.grid.length,w=data.grid[0]?.length||0;
+  if(w<5||w>40||h<5||h>40||data.grid.some(row=>!Array.isArray(row)||row.length!==w))throw new Error('Dimensions de carte invalides (5 à 40 cases).');
+  MAP_W=w;MAP_H=h;terrain=data.grid.map(row=>row.map(cell=>({tile:['road','sidewalk','grass','building','wall','water','empty'].includes(cell?.tile)?cell.tile:'road'})));
+  levelHydrants=[];levelFires=[];let foundTruck=null;
+  data.grid.forEach((row,y)=>row.forEach((cell,x)=>{
+    const o=cell?.object;if(!o)return;
+    if(o.type==='hydrant')levelHydrants.push({x,y});
+    else if(o.type==='fire')levelFires.push({x,y,health:Math.max(1,Number(o.waterTurns)||2),maxHealth:Math.max(1,Number(o.waterTurns)||2),deadline:Math.max(1,Number(o.deadline)||8),initialDeadline:Math.max(1,Number(o.deadline)||8)});
+    else if(o.type==='truck')foundTruck={x,y,direction:DIR_INDEX[o.direction]??0,speed:Math.max(0,Math.min(2,Number(o.speed)||0))};
+  }));
+  levelTruck=foundTruck||{x:Math.min(2,w-1),y:Math.min(2,h-1),direction:0,speed:0};
+  if(!foundTruck)console.warn('Aucun départ camion dans la carte : position de secours utilisée.');
+  levelName=data.metadata?.name||'Carte importée';resizeCanvas();fresh();
+}
+document.getElementById('loadMapButton').addEventListener('click',()=>document.getElementById('mapFile').click());
+document.getElementById('mapFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{const data=JSON.parse(await file.text());loadMapData(data);}
+  catch(err){alert('Impossible de charger cette carte : '+err.message);}
+  e.target.value='';
+});
+
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
 document.getElementById('reset').addEventListener('click',fresh);
-fresh();
+makeDefaultLevel();fresh();
 </script></body></html>
