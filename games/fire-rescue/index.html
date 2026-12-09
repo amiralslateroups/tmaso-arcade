@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TMASO Arcade — Fire Rescue prototype 0.4</title>
+<title>TMASO Arcade — Fire Rescue prototype 0.5</title>
 <style>
 :root{color-scheme:dark;--bg:#151a20;--panel:#202832;--line:#394653;--text:#edf2f5;--muted:#aab6c2;--accent:#43b9d0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{margin:4px 0;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}.boardWrap,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.boardWrap{min-width:0}canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;touch-action:manipulation}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.stat{background:#151c23;border-radius:9px;padding:8px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:15px}.panel{display:grid;gap:10px}.sectionTitle{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.controls button,.reset{border:1px solid #465563;background:#2b3742;color:var(--text);border-radius:10px;padding:10px 7px;font:600 13px system-ui;min-height:44px;cursor:pointer}.controls button:active{transform:scale(.98)}.controls button:disabled{opacity:.35;cursor:not-allowed}.controls button.selected{border:2px solid #ffd166;background:#51452b;color:#fff1c4}.wide{grid-column:1/-1}.turnNote{padding:9px 10px;border-radius:9px;background:#17242b;border:1px solid #31515c;color:#b9eaf2;font-size:12px;min-height:40px}.log{font-size:12px;color:var(--muted);max-height:105px;overflow:auto;line-height:1.5}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:11px;color:var(--muted);margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.status{font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;background:#253d32;color:#a8e3b8}.status.bad{background:#56352a;color:#ffc18d}.debug{background:#151c23;border-radius:9px;padding:9px;font:11px ui-monospace,monospace;color:#b7c5d0;line-height:1.5;overflow-wrap:anywhere}.hint{font-size:11px;color:#95a3af;line-height:1.4}.reset{background:#34414c}.primary{background:#145568!important;border-color:#31869b!important}.danger{background:#612f2b!important;border-color:#a34b42!important}@media(max-width:760px){main{padding:9px}.layout{grid-template-columns:1fr}.panel{grid-template-columns:1fr 1fr}.panel>.sectionTitle,.panel .turnNote,.panel .debug,.panel .log,.panel .hint,.panel .reset{grid-column:1/-1}.controls{grid-column:1/-1}.boardWrap{padding:8px}.stats{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body><main>
-<div class="top"><div><h1>🚒 Fire Rescue — prototype 0.4</h1><p>Simulation sur grille entière · 16 × 16 · une action par tour</p></div><span id="gameStatus" class="status">En cours</span></div>
+<div class="top"><div><h1>🚒 Fire Rescue — prototype 0.5</h1><p>Simulation sur grille entière · 16 × 16 · une action par tour</p></div><span id="gameStatus" class="status">En cours</span></div>
 <div class="layout"><section class="boardWrap"><canvas id="board" width="640" height="640" aria-label="Carte de jeu 16 par 16"></canvas><div class="legend"><span><i class="dot" style="background:#d94b3d"></i>Avant</span><span><i class="dot" style="background:#f29a38"></i>Arrière</span><span><i class="dot" style="background:#0f76ff"></i>Direction passive / vitesse</span><span><i class="dot" style="background:#ffce45"></i>Incendie</span><span><i class="dot" style="background:#a97855"></i>Bâtiment</span></div><div class="stats"><div class="stat"><small>Tour</small><strong id="turn">0</strong></div><div class="stat"><small>Vitesse</small><strong id="speed">0</strong></div><div class="stat"><small>Direction passive</small><strong id="passive">→</strong></div><div class="stat"><small>Eau</small><strong id="water">3 / 3</strong></div><div class="stat"><small>Incendie</small><strong id="fireHealth">3</strong></div><div class="stat"><small>Rotation</small><strong id="rotation">Aucune</strong></div></div></section>
 <aside class="panel"><div class="sectionTitle">Commandes — une action par tour</div><div class="controls">
 <button data-action="left" id="leftBtn">↶ Tourner gauche</button><button data-action="right" id="rightBtn">Tourner droite ↷</button>
@@ -49,18 +49,39 @@ function beginTurn(side){
   if(s.speed===0)return 'À vitesse 0, le camion ne peut pas tourner.';
   if(!s.turnStep){
     const oldDir=s.passive,move=s.speed,sideDir=V[dirFromTurn(oldDir,side)];
-    // Première commande : le camion amorce son décalage, mais le point bleu
-    // conserve encore l'axe passif. La direction de sortie n'est pas choisie
-    // tant que le joueur ne tourne pas à nouveau pendant la manœuvre.
+    // Première commande : amorce le décalage. Le point bleu conserve
+    // l'axe passif initial jusqu'à une commande de virage ultérieure.
     translateBoth(V[oldDir],move);
     s.front=plus(s.front,sideDir,1);
     s.turnStep=1;s.turnDir=side;s.turnStartPassive=oldDir;s.turnTarget=oldDir;
     return `Manœuvre amorcée ${side<0?'à gauche':'à droite'}. Le point bleu conserve l'axe initial.`;
   }
-  // Une deuxième commande pendant la manœuvre peut changer l'axe du point bleu.
+
+  // À vitesse 2, le deuxième « tourner » ne choisit PAS encore la direction
+  // de sortie : il ralentit à 1 et fait avancer le camion d'une case sur
+  // l'axe bleu. La manœuvre reste active pour le troisième « tourner ».
+  if(s.turnStep===1 && s.speed===2){
+    s.speed=1;
+    translateBoth(V[s.turnTarget],1);
+    s.turnStep=2;
+    return 'Manœuvre : ralentissement à vitesse 1 et décalage d’une case. Direction encore inchangée.';
+  }
+
+  // À vitesse 1, une commande pendant la manœuvre choisit enfin la direction
+  // de sortie. Cela couvre le deuxième tourner à vitesse 1 et le troisième
+  // tourner après une manœuvre amorcée à vitesse 2.
+  if(s.turnStep===1 && s.speed===1 && side!==s.turnDir){
+    // Gauche puis droite (ou inversement) : on exécute d'abord l'équivalent
+    // d'Idle pour achever la première manœuvre, puis on enregistre le nouveau
+    // virage sans faire un second déplacement dans ce même tour.
+    finishManeuver();
+    s.turnStep=3; // nouveau virage demandé, déplacement initial déjà consommé
+    s.turnDir=side;s.turnStartPassive=s.passive;s.turnTarget=s.passive;
+    return `Première manœuvre achevée, puis nouveau virage ${side<0?'à gauche':'à droite'} amorcé sans second déplacement.`;
+  }
+
   s.turnTarget=dirFromTurn(s.turnStartPassive,side);
   s.turnDir=side;
-  if(s.speed>1)s.speed--;
   finishManeuver();
   return `Manœuvre terminée vers la ${side<0?'gauche':'droite'}.`;
 }
@@ -70,7 +91,7 @@ function restore(o){Object.assign(s,o)}
 function action(a){
   if(s.over)return;
   const old=snapshot();let msg='',moved=false;
-  const wasManeuvering=s.turnStep===1;
+  const wasManeuvering=s.turnStep>0;
   if(a==='accelerate'){
     if(s.speed>=2)return invalid('vitesse déjà maximale.');
     s.speed++;if(wasManeuvering){finishManeuver()}else{translateBoth(V[s.passive],s.speed)}moved=true;
@@ -82,19 +103,19 @@ function action(a){
     if(wasManeuvering){
       const d=V[s.turnTarget],anchor=copy(s.front);
       const movedFront=plus(anchor,d,2);
-      s.passive=(s.turnTarget+1)%4;
+      s.passive=(s.turnTarget+3)%4;
       s.front=movedFront;
       s.rear=plus(movedFront,V[(s.passive+2)%4]);
     }else{
       translateBoth(V[s.passive],2);
       // Pivot cardinal de 90° autour de l'avant (rouge), jamais autour de l'arrière.
       const pivot=copy(s.front);
-      s.passive=(s.passive+1)%4;
+      s.passive=(s.passive+3)%4;
       s.front=pivot;
       s.rear=plus(pivot,V[(s.passive+2)%4]);
     }
     s.speed=0;s.turnStep=0;s.turnDir=0;s.turnTarget=s.passive;moved=true;
-    msg='Freinage fort : déplacement de deux cases et pivot de 90°.';
+    msg='Freinage fort : déplacement de deux cases et pivot de 90° vers la gauche.';
   }else if(a==='reverse'){
     if(s.speed!==0)return invalid('il faut être à l’arrêt pour reculer.');
     if(wasManeuvering)return invalid('termine d’abord la manœuvre.');
@@ -167,9 +188,9 @@ function render(updateNote=true){
   document.getElementById('water').textContent=s.water+' / '+s.capacity;
   document.getElementById('fireHealth').textContent=Math.max(0,s.fire.health)+' · '+s.fire.deadline+' tours';
   document.getElementById('rotation').textContent=s.turnStep?`${s.turnDir<0?'Gauche':'Droite'} · manœuvre`:'Aucune';
-  document.getElementById('debug').textContent=`Avant: (${s.front.x},${s.front.y})  Arrière: (${s.rear.x},${s.rear.y})\nDirection passive: ${s.passive} ${ARROW[s.passive]}  |  Sortie de manœuvre: ${ARROW[s.turnTarget]}\nVitesse: ${s.speed}  |  Manœuvre: ${s.turnStep?'oui':'non'}  |  Abîmé: ${s.damaged?'oui':'non'}`;
+  document.getElementById('debug').textContent=`Avant: (${s.front.x},${s.front.y})  Arrière: (${s.rear.x},${s.rear.y})\nDirection passive: ${s.passive} ${ARROW[s.passive]}  |  Sortie de manœuvre: ${ARROW[s.turnTarget]}\nVitesse: ${s.speed}  |  Phase: ${s.turnStep===0?'aucune':s.turnStep===1?'amorcée':s.turnStep===2?'ralentie à 1':'nouveau virage en attente'}  |  Abîmé: ${s.damaged?'oui':'non'}`;
   document.getElementById('log').innerHTML=s.log.map(x=>'• '+x).join('<br>');
-  if(updateNote)document.getElementById('turnNote').textContent=s.turnStep?'Manœuvre en cours : Idle suit le point bleu et redresse le camion. Tourner choisit la direction de sortie.':'Choisis une action. Une action impossible ne consomme aucun tour.';
+  if(updateNote)document.getElementById('turnNote').textContent=s.turnStep?'Manœuvre en cours : à vitesse 2, le deuxième tourner ralentit et décale ; à vitesse 1, tourner choisit la direction de sortie. Idle suit le point bleu et redresse le camion.':'Choisis une action. Une action impossible ne consomme aucun tour.';
   document.getElementById('gameStatus').textContent=s.won?'Victoire !':s.over?'Échec':s.damaged?'Camion abîmé':'En cours';
   document.getElementById('gameStatus').className='status'+(s.over||s.damaged?' bad':'');
   document.querySelectorAll('[data-action]').forEach(b=>b.disabled=s.over);
