@@ -1,0 +1,1076 @@
+{
+  "format": "fire-rescue-map",
+  "version": 1,
+  "metadata": {
+    "name": "Level 1",
+    "width": 16,
+    "height": 16,
+    "createdWith": "Fire Rescue Map Editor 0.1"
+  },
+  "grid": [
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "building",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": {
+          "type": "truck",
+          "direction": "east",
+          "speed": 0
+        }
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": {
+          "type": "fire",
+          "deadline": 10,
+          "waterTurns": 1
+        }
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      },
+      {
+        "tile": "road",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ],
+    [
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      },
+      {
+        "tile": "grass",
+        "object": null
+      }
+    ]
+  ]
+}
