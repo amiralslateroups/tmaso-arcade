@@ -1,0 +1,86 @@
+{
+  "format": "fire-rescue-level-index",
+  "version": 1,
+  "levels": [
+    {
+      "id": "level-1-fire-rescue",
+      "file": "level-1.fire-rescue.json",
+      "name": "Level 1",
+      "description": "16 × 16 cases · 1 incendie(s) · 0 bouche(s) incendie · départ camion défini",
+      "width": 16,
+      "height": 16,
+      "fires": 1,
+      "hydrants": 0,
+      "truck": {
+        "x": 2,
+        "y": 7,
+        "direction": "east",
+        "speed": 0
+      }
+    },
+    {
+      "id": "level-2-fire-rescue",
+      "file": "level-2.fire-rescue.json",
+      "name": "Level 2",
+      "description": "16 × 16 cases · 1 incendie(s) · 0 bouche(s) incendie · départ camion défini",
+      "width": 16,
+      "height": 16,
+      "fires": 1,
+      "hydrants": 0,
+      "truck": {
+        "x": 2,
+        "y": 7,
+        "direction": "east",
+        "speed": 0
+      }
+    },
+    {
+      "id": "level-3-fire-rescue",
+      "file": "level-3.fire-rescue.json",
+      "name": "Level 3",
+      "description": "16 × 16 cases · 1 incendie(s) · 0 bouche(s) incendie · départ camion défini",
+      "width": 16,
+      "height": 16,
+      "fires": 1,
+      "hydrants": 0,
+      "truck": {
+        "x": 2,
+        "y": 7,
+        "direction": "east",
+        "speed": 0
+      }
+    },
+    {
+      "id": "level-4-fire-rescue",
+      "file": "level-4.fire-rescue.json",
+      "name": "Level 4",
+      "description": "16 × 16 cases · 2 incendie(s) · 0 bouche(s) incendie · départ camion défini",
+      "width": 16,
+      "height": 16,
+      "fires": 2,
+      "hydrants": 0,
+      "truck": {
+        "x": 2,
+        "y": 7,
+        "direction": "east",
+        "speed": 0
+      }
+    },
+    {
+      "id": "level-5-fire-rescue",
+      "file": "level-5.fire-rescue.json",
+      "name": "Level 5",
+      "description": "16 × 16 cases · 2 incendie(s) · 0 bouche(s) incendie · départ camion défini",
+      "width": 16,
+      "height": 16,
+      "fires": 2,
+      "hydrants": 0,
+      "truck": {
+        "x": 2,
+        "y": 8,
+        "direction": "east",
+        "speed": 0
+      }
+    }
+  ]
+}
