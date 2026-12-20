@@ -1,11 +1,25 @@
 // Couche graphique : canvas, sprite, interpolation et rendu.
 const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
 const truckSprite=new Image();truckSprite.src='assets/truck.png';
+const waterAtlas=new Image();waterAtlas.src='assets/water-atlas.png';
 let visualAnim=null;
+let waterAnimFrame=null;
+const waterFrames=Array.from({length:4},()=>[]);
+const WATER_CELL=128;
 const DEBUG_ALLOWED=new URLSearchParams(location.search).get('debug')==='true';
 let showDebug=DEBUG_ALLOWED;
 if(DEBUG_ALLOWED){document.getElementById('debugTools').hidden=false;document.getElementById('debugToggle').checked=true;document.getElementById('debugToggle').addEventListener('change',e=>{showDebug=e.target.checked;draw();});}
-truckSprite.onload=()=>draw();
+truckSprite.onload=()=>{if(s)draw();};
+waterAtlas.onload=()=>{
+  // Découpage de l'atlas en 32 petits canvases dès son chargement.
+  for(let row=0;row<4;row++)for(let col=0;col<8;col++){
+    const frame=document.createElement('canvas');frame.width=WATER_CELL;frame.height=WATER_CELL;
+    const frameCtx=frame.getContext('2d');frameCtx.imageSmoothingEnabled=false;
+    frameCtx.drawImage(waterAtlas,col*WATER_CELL,row*WATER_CELL,WATER_CELL,WATER_CELL,0,0,WATER_CELL,WATER_CELL);
+    waterFrames[row][col]=frame;
+  }
+  if(s)draw();
+};
 function resizeCanvas(){canvas.width=MAP_W*C;canvas.height=MAP_H*C;}
 function startVisualAnimation(from,to){
   if(!from||!to){render();return;}
@@ -26,6 +40,33 @@ function visualState(){
   const mix=(p,q)=>p+(q-p)*e;
   return {front:{x:mix(a.front.x,b.front.x),y:mix(a.front.y,b.front.y)},rear:{x:mix(a.rear.x,b.rear.x),y:mix(a.rear.y,b.rear.y)},angle:a.angle+angleDelta(a.angle,b.angle)*e,cannonAngle:a.cannonAngle+angleDelta(a.cannonAngle,b.cannonAngle)*e};
 }
+function waterFrame(){return Math.floor(performance.now()/95)%8;}
+function drawWaterSprite(row,frame,x,y,w,h){
+  const sprite=waterFrames[row]?.[frame];
+  if(!sprite)return;
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(sprite,x,y,w,h);
+}
+function waterTarget(){
+  const d=V[(s.passive+s.hoseDir)%4];
+  for(let i=1;i<=3;i++){
+    const p=plus(s.front,d,i);
+    const fire=s.fires.find(f=>f.health>0&&same(p,f));
+    if(fire)return fire;
+    if(buildingAt(p))break;
+  }
+  return null;
+}
+function ensureWaterAnimation(){
+  if(waterAnimFrame!==null)return;
+  if(!s.hose&&!s.fires.some(f=>f.health<=0))return;
+  const tick=()=>{
+    if(!s.hose&&!s.fires.some(f=>f.health<=0)){waterAnimFrame=null;return;}
+    draw();
+    waterAnimFrame=requestAnimationFrame(tick);
+  };
+  waterAnimFrame=requestAnimationFrame(tick);
+}
 function square(x,y,color,stroke='#18212a'){ctx.fillStyle=color;ctx.fillRect(x*C+3,y*C+3,C-6,C-6);ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.strokeRect(x*C+3,y*C+3,C-6,C-6)}
 function draw(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -39,10 +80,14 @@ function draw(){
   for(let x=0;x<=MAP_W;x++){ctx.beginPath();ctx.moveTo(x*C,0);ctx.lineTo(x*C,MAP_H*C);ctx.stroke();}
   for(let y=0;y<=MAP_H;y++){ctx.beginPath();ctx.moveTo(0,y*C);ctx.lineTo(MAP_W*C,y*C);ctx.stroke();}
   levelHydrants.forEach(h=>{ctx.fillStyle='#43b9d0';ctx.beginPath();ctx.arc((h.x+.5)*C,(h.y+.5)*C,Math.max(6,C*.25),0,Math.PI*2);ctx.fill();ctx.fillStyle='#12313b';ctx.font=`bold ${Math.floor(C*.42)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',(h.x+.5)*C,(h.y+.5)*C);});
-  s.fires.forEach(f=>{if(f.health<=0)return;const fx=(f.x+.5)*C,fy=(f.y+.5)*C;ctx.fillStyle='#ffce45';ctx.beginPath();ctx.moveTo(fx,fy-C*.42);ctx.quadraticCurveTo(fx+C*.48,fy,fx,fy+C*.42);ctx.quadraticCurveTo(fx-C*.42,fy,fx,fy-C*.42);ctx.fill();ctx.fillStyle='#e65a32';ctx.beginPath();ctx.arc(fx,fy,Math.max(3,C*.15),0,Math.PI*2);ctx.fill();});
+  const wf=waterFrame();
+  s.fires.forEach(f=>{
+    const fx=(f.x+.5)*C,fy=(f.y+.5)*C;
+    if(f.health<=0){drawWaterSprite(2,wf,fx-C*.62,fy-C*.62,C*1.24,C*1.24);return;}
+    ctx.fillStyle='#ffce45';ctx.beginPath();ctx.moveTo(fx,fy-C*.42);ctx.quadraticCurveTo(fx+C*.48,fy,fx,fy+C*.42);ctx.quadraticCurveTo(fx-C*.42,fy,fx,fy-C*.42);ctx.fill();ctx.fillStyle='#e65a32';ctx.beginPath();ctx.arc(fx,fy,Math.max(3,C*.15),0,Math.PI*2);ctx.fill();
+  });
   const vis=visualState();
   const frontCenter={x:(vis.front.x+.5)*C,y:(vis.front.y+.5)*C},rearCenter={x:(vis.rear.x+.5)*C,y:(vis.rear.y+.5)*C};
-  if(s.hose){const d=V[(s.passive+s.hoseDir)%4];ctx.strokeStyle='#43b9d0';ctx.lineWidth=Math.max(2,C*.08);ctx.setLineDash([C*.2,C*.13]);ctx.beginPath();ctx.moveTo(frontCenter.x,frontCenter.y);ctx.lineTo(frontCenter.x+d.x*3*C,frontCenter.y+d.y*3*C);ctx.stroke();ctx.setLineDash([]);}
   // Sprite du camion : 0,82 case de large pour 1,82 case de long.
   const cx=(frontCenter.x+rearCenter.x)/2,cy=(frontCenter.y+rearCenter.y)/2;
   const truckW=C*.82,truckH=C*1.82;
@@ -59,7 +104,18 @@ function draw(){
   ctx.lineCap='square';ctx.strokeStyle='#101820';ctx.lineWidth=C*.16;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-C*.34);ctx.stroke();
   ctx.strokeStyle='#aebbc9';ctx.lineWidth=C*.105;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-C*.32);ctx.stroke();
   ctx.fillStyle='#1b2733';ctx.fillRect(-C*.085,-C*.43,C*.17,C*.13);ctx.fillStyle='#8293a5';ctx.fillRect(-C*.055,-C*.42,C*.11,C*.09);
+  if(s.hose){
+    // La spritesheet est dessinée depuis la bouche du canon, puis orientée comme la lance.
+    ctx.save();ctx.translate(0,-C*.43);ctx.rotate(-Math.PI/2);
+    drawWaterSprite(0,wf,0,-C*.31,C*3.05,C*.62);
+    ctx.restore();
+  }
   ctx.restore();ctx.restore();
+  // Éclaboussure au point d'impact du jet.
+  if(s.hose){
+    const target=waterTarget();
+    if(target)drawWaterSprite(1,wf,(target.x+.5)*C-C*.72,(target.y+.5)*C-C*.72,C*1.44,C*1.44);
+  }
   if(showDebug){
     square(s.rear.x,s.rear.y,s.damaged?'#bd7137':'#f29a38',s.damaged?'#ffe0a6':'#18212a');
     square(s.front.x,s.front.y,s.damaged?'#b83c32':'#d94b3d',s.damaged?'#ffe0a6':'#18212a');
@@ -70,6 +126,7 @@ function draw(){
 }
 function render(updateNote=true){
   draw();
+  ensureWaterAnimation();
   document.getElementById('turn').textContent=s.turn;
   document.getElementById('speed').textContent=s.speed+' case'+(s.speed>1?'s':'')+'/tour';
   document.getElementById('passive').textContent=ARROW[s.passive];
