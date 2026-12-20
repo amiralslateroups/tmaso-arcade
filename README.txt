@@ -1,10 +1,14 @@
-TMASO Arcade — Fire Rescue : effets d'eau
+TMASO Arcade — Fire Rescue : ajustement des effets d'eau
 
-Cette archive est un patch à extraire à la racine du dépôt tmaso-arcade.
-Elle contient uniquement :
-- games/fire-rescue/js/renderer.js : rendu des effets d'eau et découpage de l'atlas au chargement ;
-- games/fire-rescue/assets/water-atlas.png : atlas unique de 32 images (4 lignes x 8 frames).
+Patch à extraire à la racine du dépôt tmaso-arcade.
+Contient uniquement :
+- games/fire-rescue/js/renderer.js
 
-Aucun changement n'est apporté au moteur, aux commandes, aux niveaux, au CSS ou à la page d'accueil.
+Corrections :
+- Le jet reste visible pendant le dernier tour où le réservoir se vide ; il s'arrête ensuite.
+- L'impact reste visible pendant ce dernier tour, même si le feu vient d'être éteint.
+- La flaque s'anime brièvement, puis reste immobile ; elle disparaît après deux tours supplémentaires.
+- En cas de victoire, la flaque disparaît aussi après un court délai visuel.
 
-Après extraction, recharge Fire Rescue. Le navigateur doit charger l'image water-atlas.png depuis le dossier assets du jeu.
+Le moteur de jeu, les règles, les niveaux, le CSS et l'atlas PNG ne sont pas modifiés.
+Le patch suppose que le fichier assets/water-atlas.png du précédent test est déjà installé.

@@ -4,22 +4,42 @@ const truckSprite=new Image();truckSprite.src='assets/truck.png';
 const waterAtlas=new Image();waterAtlas.src='assets/water-atlas.png';
 let visualAnim=null;
 let waterAnimFrame=null;
-const waterFrames=Array.from({length:4},()=>[]);
 const WATER_CELL=128;
+// Suivi visuel des effets d'eau : le dernier tour d'eau reste visible
+// même si le moteur vide le réservoir et éteint immédiatement la lance.
+let lastRenderedTurn=-1,lastRenderedHose=false,finalJetUntil=0,lastWaterTarget=null;
+const puddleStates=new Map(),previousFireStates=new Map();
+function updateWaterEffectState(){
+  const now=performance.now();
+  if(s.turn<lastRenderedTurn){lastRenderedTurn=-1;lastRenderedHose=false;finalJetUntil=0;lastWaterTarget=null;puddleStates.clear();previousFireStates.clear();}
+  if(s.turn>lastRenderedTurn&&lastRenderedHose&&s.water===0)finalJetUntil=now+520;
+  s.fires.forEach(f=>{
+    const key=`${f.x},${f.y}`,wasActive=previousFireStates.get(key);
+    if(f.health<=0&&wasActive===true)puddleStates.set(key,{turn:s.turn,at:now});
+    previousFireStates.set(key,f.health>0);
+  });
+  lastRenderedTurn=s.turn;lastRenderedHose=s.hose;
+}
+function jetIsVisible(){return s.hose||performance.now()<finalJetUntil;}
+function puddleInfo(f){
+  const state=puddleStates.get(`${f.x},${f.y}`);if(!state)return null;
+  const turns=s.turn-state.turn,elapsed=performance.now()-state.at;
+  if(turns>2||(s.won&&elapsed>1600)){puddleStates.delete(`${f.x},${f.y}`);return null;}
+  return {frame:turns<=1?waterFrame():5,animated:turns<=1};
+}
+function hasVisibleWaterEffects(){
+  if(jetIsVisible())return true;
+  return s.fires.some(f=>{
+    if(f.health>0)return false;
+    const puddle=puddleInfo(f);
+    return !!puddle&&(puddle.animated||s.won);
+  });
+}
 const DEBUG_ALLOWED=new URLSearchParams(location.search).get('debug')==='true';
 let showDebug=DEBUG_ALLOWED;
 if(DEBUG_ALLOWED){document.getElementById('debugTools').hidden=false;document.getElementById('debugToggle').checked=true;document.getElementById('debugToggle').addEventListener('change',e=>{showDebug=e.target.checked;draw();});}
-truckSprite.onload=()=>{if(s)draw();};
-waterAtlas.onload=()=>{
-  // Découpage de l'atlas en 32 petits canvases dès son chargement.
-  for(let row=0;row<4;row++)for(let col=0;col<8;col++){
-    const frame=document.createElement('canvas');frame.width=WATER_CELL;frame.height=WATER_CELL;
-    const frameCtx=frame.getContext('2d');frameCtx.imageSmoothingEnabled=false;
-    frameCtx.drawImage(waterAtlas,col*WATER_CELL,row*WATER_CELL,WATER_CELL,WATER_CELL,0,0,WATER_CELL,WATER_CELL);
-    waterFrames[row][col]=frame;
-  }
-  if(s)draw();
-};
+truckSprite.onload=()=>draw();
+waterAtlas.onload=()=>draw();
 function resizeCanvas(){canvas.width=MAP_W*C;canvas.height=MAP_H*C;}
 function startVisualAnimation(from,to){
   if(!from||!to){render();return;}
@@ -42,10 +62,9 @@ function visualState(){
 }
 function waterFrame(){return Math.floor(performance.now()/95)%8;}
 function drawWaterSprite(row,frame,x,y,w,h){
-  const sprite=waterFrames[row]?.[frame];
-  if(!sprite)return;
+  if(!waterAtlas.complete||!waterAtlas.naturalWidth)return;
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(sprite,x,y,w,h);
+  ctx.drawImage(waterAtlas,frame*WATER_CELL,row*WATER_CELL,WATER_CELL,WATER_CELL,x,y,w,h);
 }
 function waterTarget(){
   const d=V[(s.passive+s.hoseDir)%4];
@@ -58,12 +77,10 @@ function waterTarget(){
   return null;
 }
 function ensureWaterAnimation(){
-  if(waterAnimFrame!==null)return;
-  if(!s.hose&&!s.fires.some(f=>f.health<=0))return;
+  if(waterAnimFrame!==null||!hasVisibleWaterEffects())return;
   const tick=()=>{
-    if(!s.hose&&!s.fires.some(f=>f.health<=0)){waterAnimFrame=null;return;}
-    draw();
-    waterAnimFrame=requestAnimationFrame(tick);
+    if(!hasVisibleWaterEffects()){waterAnimFrame=null;draw();return;}
+    draw();waterAnimFrame=requestAnimationFrame(tick);
   };
   waterAnimFrame=requestAnimationFrame(tick);
 }
@@ -83,7 +100,7 @@ function draw(){
   const wf=waterFrame();
   s.fires.forEach(f=>{
     const fx=(f.x+.5)*C,fy=(f.y+.5)*C;
-    if(f.health<=0){drawWaterSprite(2,wf,fx-C*.62,fy-C*.62,C*1.24,C*1.24);return;}
+    if(f.health<=0){const puddle=puddleInfo(f);if(puddle)drawWaterSprite(2,puddle.frame,fx-C*.62,fy-C*.62,C*1.24,C*1.24);return;}
     ctx.fillStyle='#ffce45';ctx.beginPath();ctx.moveTo(fx,fy-C*.42);ctx.quadraticCurveTo(fx+C*.48,fy,fx,fy+C*.42);ctx.quadraticCurveTo(fx-C*.42,fy,fx,fy-C*.42);ctx.fill();ctx.fillStyle='#e65a32';ctx.beginPath();ctx.arc(fx,fy,Math.max(3,C*.15),0,Math.PI*2);ctx.fill();
   });
   const vis=visualState();
@@ -104,7 +121,7 @@ function draw(){
   ctx.lineCap='square';ctx.strokeStyle='#101820';ctx.lineWidth=C*.16;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-C*.34);ctx.stroke();
   ctx.strokeStyle='#aebbc9';ctx.lineWidth=C*.105;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-C*.32);ctx.stroke();
   ctx.fillStyle='#1b2733';ctx.fillRect(-C*.085,-C*.43,C*.17,C*.13);ctx.fillStyle='#8293a5';ctx.fillRect(-C*.055,-C*.42,C*.11,C*.09);
-  if(s.hose){
+  if(jetIsVisible()){
     // La spritesheet est dessinée depuis la bouche du canon, puis orientée comme la lance.
     ctx.save();ctx.translate(0,-C*.43);ctx.rotate(-Math.PI/2);
     drawWaterSprite(0,wf,0,-C*.31,C*3.05,C*.62);
@@ -112,9 +129,11 @@ function draw(){
   }
   ctx.restore();ctx.restore();
   // Éclaboussure au point d'impact du jet.
-  if(s.hose){
+  if(jetIsVisible()){
     const target=waterTarget();
-    if(target)drawWaterSprite(1,wf,(target.x+.5)*C-C*.72,(target.y+.5)*C-C*.72,C*1.44,C*1.44);
+    if(target){lastWaterTarget={x:target.x,y:target.y};}
+    const impact=target||lastWaterTarget;
+    if(impact)drawWaterSprite(1,wf,(impact.x+.5)*C-C*.72,(impact.y+.5)*C-C*.72,C*1.44,C*1.44);
   }
   if(showDebug){
     square(s.rear.x,s.rear.y,s.damaged?'#bd7137':'#f29a38',s.damaged?'#ffe0a6':'#18212a');
@@ -125,6 +144,7 @@ function draw(){
   }
 }
 function render(updateNote=true){
+  updateWaterEffectState();
   draw();
   ensureWaterAnimation();
   document.getElementById('turn').textContent=s.turn;
