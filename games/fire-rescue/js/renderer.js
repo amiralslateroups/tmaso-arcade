@@ -8,16 +8,22 @@ const WATER_CELL=128;
 // Suivi visuel des effets d'eau : le dernier tour d'eau reste visible
 // même si le moteur vide le réservoir et éteint immédiatement la lance.
 let lastRenderedTurn=-1,lastRenderedHose=false,finalJetUntil=0,lastWaterTarget=null;
-const puddleStates=new Map(),previousFireStates=new Map();
+const puddleStates=new Map(),pendingPuddles=new Map(),previousFireStates=new Map();
 function updateWaterEffectState(){
   const now=performance.now();
-  if(s.turn<lastRenderedTurn){lastRenderedTurn=-1;lastRenderedHose=false;finalJetUntil=0;lastWaterTarget=null;puddleStates.clear();previousFireStates.clear();}
+  if(s.turn<lastRenderedTurn){lastRenderedTurn=-1;lastRenderedHose=false;finalJetUntil=0;lastWaterTarget=null;puddleStates.clear();pendingPuddles.clear();previousFireStates.clear();}
   if(s.turn>lastRenderedTurn&&lastRenderedHose&&s.water===0)finalJetUntil=now+520;
   s.fires.forEach(f=>{
     const key=`${f.x},${f.y}`,wasActive=previousFireStates.get(key);
-    if(f.health<=0&&wasActive===true)puddleStates.set(key,{turn:s.turn,at:now});
+    if(f.health<=0&&wasActive===true)pendingPuddles.set(key,{turn:s.turn});
     previousFireStates.set(key,f.health>0);
   });
+  // L'apparition de la flaque attend la fin de toute interpolation visuelle
+  // (notamment la rotation du canon) déclenchée par l'action du tour.
+  if(!visualAnim&&pendingPuddles.size){
+    for(const [key,state] of pendingPuddles)puddleStates.set(key,{turn:state.turn,at:now});
+    pendingPuddles.clear();
+  }
   lastRenderedTurn=s.turn;lastRenderedHose=s.hose;
 }
 function jetIsVisible(){return s.hose||performance.now()<finalJetUntil;}
