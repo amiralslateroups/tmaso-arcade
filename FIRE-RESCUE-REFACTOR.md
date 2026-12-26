@@ -1,68 +1,59 @@
 # TMASO Arcade — Fire Rescue : refonte de l’éditeur et du format de carte
 
-Dernière mise à jour : 26 décembre 2026
+Dernière mise à jour : 27 décembre 2026
 
-## Objectif général
+## Objectif
+Séparer clairement le terrain, les objets statiques et les entités de gameplay. Les anciennes cartes pourront devenir obsolètes : priorité à une architecture saine.
 
-Faire évoluer Fire Rescue d'un éditeur de grille mêlant terrain et éléments posés vers un éditeur de décor urbain organisé en couches indépendantes. Les anciennes cartes pourront devenir obsolètes : la priorité est de poser une architecture propre maintenant.
+## Organisation du dépôt confirmée
+- Jeu : `games/fire-rescue/index.html`
+- Code principal : `games/fire-rescue/js/main/`
+- Moteur : `games/fire-rescue/js/engine/`
+- Éditeur : `games/fire-rescue/editor.html`
 
-## Décisions fonctionnelles validées
+L'étape 1 doit coordonner ces quatre emplacements. Le format v2 ne doit pas être implémenté dans l'éditeur seul.
 
-### Couches de la carte
+## Décisions validées
 
-1. **Terrain** : une valeur de sol par case (ex. `asphalt`, `dirt`, `grass`). Le terrain est purement visuel à ce stade : il ne modifie ni les déplacements ni les collisions.
-2. **Objets statiques** : éléments du décor posés au-dessus du terrain. Les objets peuvent occuper une ou plusieurs cases.
-3. **Entités de jeu** : camion, incendies, bouches d'incendie et autres éléments ayant une fonction dans les règles du jeu.
+### Couches
+1. **Terrain** : matrice d'un type de sol par case (bitume, terre, herbe…). Purement visuel pour le moment.
+2. **Objets** : décor statique posé au-dessus du terrain, empreinte d'une ou plusieurs cases.
+3. **Entités** : camion, incendies, bouches d'incendie et éléments de gameplay.
 
-Le rendu doit toujours dessiner le terrain en premier, puis les objets, puis les entités selon les règles de profondeur du jeu. Un objet ne remplace jamais le terrain : le terrain reste présent dessous.
+**Superposition garantie :** le terrain reste présent sous chaque objet. Le rendu dessine le terrain en premier, puis les objets, puis les entités selon leur profondeur. Un objet ne remplace jamais le terrain.
 
 ### Collisions
+- La collision appartient à l'objet (`collision: true/false`), jamais au terrain.
+- Le moteur ne doit plus déduire une collision du type de sol.
+- La géométrie de collision suit l'empreinte de l'objet sur la grille, indépendamment de son dessin.
 
-- La collision est une propriété de l'objet, pas du terrain.
-- Le moteur ne doit plus déduire une collision du type de terrain.
-- Les objets bloquants (voitures, bâtiments, arbres, mobilier urbain, etc.) ont `collision: true`.
-- Les objets décoratifs non bloquants pourront avoir `collision: false`.
-- La géométrie de collision doit suivre l'empreinte de l'objet sur la grille, indépendamment de son dessin.
-
-### Familles d'objets envisagées
-
-- Véhicules sur une case : citadine, taxi, livreur, sportive ; variantes de couleurs. Orientation à 0°, 90°, 180° ou 270°.
+### Objets prévus
+- Véhicules sur une case : citadine, taxi, livreur, sportive ; couleurs et orientations 0°, 90°, 180°, 270°.
 - Mobilier urbain : poubelles, poteaux, feux de signalisation, bacs à fleurs.
-- Nature : arbres et autres végétaux.
-- Bâtiments : variantes de matériaux (briques, béton, bois), dimensions rectangulaires réglables après placement.
+- Nature : arbres et végétation.
+- Bâtiments : matériaux briques, béton, bois ; empreinte rectangulaire redimensionnable.
 
-Les objets courants ont une empreinte d'une case. Leur dessin peut être plus petit que la case. Les bâtiments ont une empreinte rectangulaire redimensionnable.
+Les objets courants occupent une case même si leur dessin est plus petit. Les bâtiments ont une empreinte rectangulaire.
 
 ### Modes de l'éditeur
+- **Terrain** : palette de sols, peinture case par case ou au glissé, rectangle par appui prolongé puis glissé.
+- **Objets** : choisir famille et variante, puis placer.
+- **Sélection** : sélectionner un objet posé, modifier orientation, dimensions et propriétés spécifiques (par exemple les paramètres d'un incendie), ou le supprimer.
+- **Parcours** : panoramique/navigation sans outil actif et sans risque de modification.
 
-- **Terrain** : palette de types de sol ; peinture case par case ou par glissé ; rectangle tracé par appui prolongé puis glissé.
-- **Objets** : choix d'une famille et d'une variante, puis placement sur la grille.
-- **Sélection** : sélectionner un objet posé, modifier orientation, dimensions et propriétés spécifiques (par exemple les paramètres d'un incendie), ou supprimer l'objet.
-- **Parcours** : navigation/panoramique sans outil actif et sans risque de modifier la carte.
+Chaque mode mémorise son dernier outil/type/variante. En revenant dans un mode, sa dernière sélection est restaurée. Le mode Parcours ne remplace ni n'efface ces sélections.
 
-Chaque mode conserve sa dernière sélection. Revenir dans un mode restaure automatiquement le dernier outil/variant utilisé dans ce mode. Le mode Parcours ne doit pas écraser ces sélections.
-
-### Comportement des voitures
-
-Les voitures occupent une case de grille, avec un dessin plus étroit et un peu moins long que la case. Leur orientation est configurable par quart de tour. Les différentes couleurs et catégories sont des variantes visuelles/données.
-
-## Proposition de format JSON v2
-
-Le format doit séparer explicitement dimensions, terrain, objets et entités. Proposition de structure :
-
+### Proposition de format JSON v2
 ```json
 {
   "format": "fire-rescue-map",
   "version": 2,
-  "metadata": {
-    "name": "Centre-ville"
-  },
+  "metadata": {"name": "Centre-ville"},
   "width": 16,
   "height": 16,
   "terrain": [
     ["asphalt", "asphalt", "grass"],
-    ["asphalt", "sidewalk", "grass"],
-    ["dirt", "dirt", "grass"]
+    ["asphalt", "sidewalk", "grass"]
   ],
   "objects": [
     {
@@ -92,65 +83,49 @@ Le format doit séparer explicitement dimensions, terrain, objets et entités. P
 }
 ```
 
-### Règles de structure à respecter
+À figer pendant l'implémentation : structure exacte des entités existantes, convention d'ancrage et rotation des empreintes, dimensions complètes de la matrice terrain. La matrice `terrain` finale devra toujours avoir `height` lignes et `width` colonnes.
 
-- `width` et `height` décrivent les dimensions de la grille.
-- `terrain` est une matrice `height × width`. Chaque case contient un identifiant de terrain.
-- `objects` est une liste d'objets indépendants de la matrice du terrain.
-- `x` et `y` désignent la case d'ancrage en haut à gauche de l'empreinte avant rotation (à confirmer/figer lors de l'implémentation).
-- `width` et `height` de l'objet décrivent son empreinte en cases, pas sa taille graphique.
-- `rotation` utilise les valeurs 0, 90, 180 et 270.
-- `collision` est explicite et appartient à l'objet.
-- `entities` accueillera les éléments de gameplay et conservera leurs propriétés spécifiques. La structure exacte sera déterminée après inspection des structures actuelles du moteur et de l'éditeur.
-- Les identifiants `id` doivent être stables et uniques dans une carte.
-
-## Plan de réalisation et suivi
+## Plan et avancement
 
 ### Étape 1 — Nouveau format JSON et séparation des couches
-**Statut : spécification définie ; intégration dans le code en attente d'accès au dépôt.**
+**Statut : spécification définie ; code non modifié.**
+- Inspecter `editor.html`, `index.html`, `js/main/` et `js/engine/`.
+- Définir précisément le format v2 à partir des structures réellement utilisées.
+- Adapter export/import de l'éditeur, chargement et rendu du jeu.
+- Garantir le terrain sous les objets.
+- Garder les propriétés gameplay dans `entities`.
+- Valider dimensions, matrice, positions, identifiants et empreintes.
 
-À faire :
-- Inspecter les structures actuelles de `editor.html`, du moteur, du rendu et du chargement des niveaux.
-- Définir précisément la structure v2 à partir des données réellement utilisées.
-- Adapter l'éditeur à l'export/import v2.
-- Adapter le chargement et le rendu pour afficher terrain sous objets.
-- Préserver les données de gameplay dans `entities`.
-- Ajouter une validation de cohérence du format (dimensions, matrice terrain, positions, identifiants, empreintes).
+Critère de fin : une carte v2 peut être créée, exportée, rechargée et affichée avec terrain sous objets.
 
-Critère de fin : une carte v2 peut être créée, exportée, rechargée et affichée avec terrain sous objets, sans dépendance de collision au terrain.
+### Étape 2 — Collisions par objets
+- Supprimer les dépendances des collisions au terrain.
+- Utiliser les empreintes des objets pour les collisions.
+- Vérifier les déplacements, collisions frontales/arrière et bâtiments multi-cases.
 
-### Étape 2 — Moteur et collisions par objets
-- Déplacer toute logique de collision actuellement liée au terrain vers les objets.
-- Vérifier les déplacements du camion, les collisions frontales/arrière et les bâtiments multi-cases.
-- Ajouter des tests de non-régression sur les règles de déplacement.
-
-### Étape 3 — Ergonomie et modes
+### Étape 3 — Modes et sélection
 - Modes Terrain, Objets, Sélection et Parcours.
-- Mémorisation de la dernière sélection propre à chaque mode.
-- Sélection, édition et suppression des objets.
+- Sélections mémorisées par mode.
+- Édition et suppression des objets.
 
-### Étape 4 — Dessin du terrain
+### Étape 4 — Dessin rectangulaire du terrain
 - Peinture au doigt/souris.
 - Rectangle par appui prolongé puis glissé avec prévisualisation.
 
-### Étape 5 — Objets et propriétés
-- Placement, orientation et variantes des véhicules.
-- Mobilier urbain et végétation.
-- Bâtiments redimensionnables et matériaux.
-- Propriétés de collision éditables.
+### Étape 5 — Bibliothèque d'objets
+- Véhicules, mobilier urbain, végétation, bâtiments.
+- Variantes, orientation, dimensions et collisions éditables.
 
 ### Étape 6 — Finitions
-- Rendu graphique, tests sur téléphone et documentation.
+- Rendu, tests sur téléphone et documentation.
 
 ## Contraintes de livraison
+- ZIP extractible à la racine du dossier `tmaso`, avec chemins relatifs corrects.
+- Fichier de suivi à la racine : `FIRE-RESCUE-REFACTOR.md`.
+- Limiter les fichiers superflus pour Cloudflare.
+- Toujours travailler depuis la version courante du dépôt.
 
-- Fournir un ZIP extractible à la racine du dossier `tmaso`.
-- Le ZIP doit conserver les chemins relatifs du projet.
-- Placer ce fichier de suivi à la racine : `FIRE-RESCUE-REFACTOR.md`.
-- Éviter les fichiers superflus, notamment pour limiter le nombre de fichiers déployés sur Cloudflare.
-- Ne pas remplacer le dépôt par une ancienne copie : toujours travailler sur la version courante de `main`.
-
-## Blocage actuel
-
-Le dépôt public est identifié : `https://github.com/amiralslateroups/tmaso-arcade`.
-L'accès au contenu actuel et aux fichiers du dépôt n'est pas disponible dans cette session. La connexion GitHub doit être confirmée, ou une archive ZIP récente du dépôt doit être fournie, avant de modifier les fichiers existants et de produire un ZIP de mise à jour fiable. Aucun code du jeu n'a été modifié dans cette livraison.
+## Blocage d'accès / état réel
+Dépôt : `https://github.com/amiralslateroups/tmaso-arcade` (branche `main`).
+Les chemins sont connus, mais le contenu actuel des fichiers n'a pas pu être récupéré dans cette session. La connexion GitHub proposée doit être confirmée, ou une archive ZIP récente du dépôt doit être fournie.
+**Aucun fichier de code du jeu n'a été modifié.** Cette archive est un document de spécification et de suivi, pas encore le ZIP d'implémentation de l'étape 1.
